@@ -162,24 +162,16 @@
     border:2.5px solid transparent;
     transition:border-color .15s ease, transform .1s ease;
   }
-  .fabric-swatch img{width:100%;height:100%;object-fit:cover;}
+  .fabric-swatch img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
   .fabric-swatch.selected{border-color:var(--ink);}
   .fabric-swatch:active{transform:scale(0.96);}
-  .fabric-swatch.soon{
-    background:repeating-linear-gradient(45deg, var(--cream-2), var(--cream-2) 8px, #e5dcc9 8px, #e5dcc9 16px);
-    border:2px dashed var(--line);
-    display:flex;align-items:center;justify-content:center;
-  }
-  .fabric-swatch.soon span{
-    font-family:sans-serif;font-size:0.68rem;color:var(--ink-soft);text-align:center;padding:4px;
-  }
   .fabric-name{
     text-align:center;font-size:0.85rem;margin-top:10px;font-family:sans-serif;font-weight:600;
   }
 
   .wood-row{display:flex;gap:14px;align-items:center;}
   .wood-swatch{
-    width:44px;height:44px;border-radius:50%;
+    width:44px;height:44px;min-width:44px;flex:0 0 44px;border-radius:50%;
     cursor:pointer;border:2.5px solid transparent;
     position:relative;
     box-shadow: inset 0 0 0 2px rgba(255,255,255,0.4);
@@ -655,7 +647,6 @@ const FABRICS = [
   {id:"zigzag",      name:"Autumn Zigzag",      soon:false},
   {id:"neutralzigzag", name:"Neutral Zigzag",   soon:false},
   {id:"houndstooth2",  name:"Classic Houndstooth", soon:false},
-  {id:"soon",        name:"Coming Soon",        soon:true},
 ];
 
 const WOODS = [
@@ -757,19 +748,13 @@ function renderFabricGrid(containerId, pillowKey){
   const currentWood = state[pillowKey].wood;
   FABRICS.forEach(f=>{
     const div = document.createElement("div");
-    div.className = "fabric-swatch" + (f.soon ? " soon" : "") + (state[pillowKey].fabric===f.id ? " selected":"");
-    if(f.soon){
-      div.innerHTML = `<span>New fabric<br>soon</span>`;
-    } else {
-      div.innerHTML = `<img src="${getImage(f.id, currentWood)}" alt="${f.name}">`;
-    }
-    if(!f.soon){
-      div.addEventListener("click", ()=>{
-        state[pillowKey].fabric = f.id;
-        renderFabricGrid(containerId, pillowKey);
-        if(pillowKey==="pillow1") updatePreview();
-      });
-    }
+    div.className = "fabric-swatch" + (state[pillowKey].fabric===f.id ? " selected":"");
+    div.innerHTML = `<img src="${getImage(f.id, currentWood)}" alt="${f.name}">`;
+    div.addEventListener("click", ()=>{
+      state[pillowKey].fabric = f.id;
+      renderFabricGrid(containerId, pillowKey);
+      if(pillowKey==="pillow1") updatePreview();
+    });
     el.appendChild(div);
   });
 }
