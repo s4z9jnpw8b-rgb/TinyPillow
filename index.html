@@ -771,6 +771,8 @@ function renderWoodRow(containerId, pillowKey){
     sw.addEventListener("click", ()=>{
       state[pillowKey].wood = w.id;
       renderWoodRow(containerId, pillowKey);
+      // Keep all fabric options consistent: refresh their thumbnails using
+      // the newly selected wood tone, then refresh the main preview.
       const gridId = pillowKey==="pillow1" ? "fabric-grid-1" : "fabric-grid-2";
       renderFabricGrid(gridId, pillowKey);
       if(pillowKey==="pillow1") updatePreview();
