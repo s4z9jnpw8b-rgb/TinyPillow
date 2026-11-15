@@ -162,7 +162,13 @@
     border:2.5px solid transparent;
     transition:border-color .15s ease, transform .1s ease;
   }
-  .fabric-swatch img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+  /* Fabric thumbnails are normalized to the Blush Floral reference framing. */
+  .fabric-swatch img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform-origin:center center;}
+  .fabric-swatch[data-fabric="houndstooth"] img{transform:translateY(2%) scale(.88);}
+  .fabric-swatch[data-fabric="greenplaid"] img{transform:translateY(-4%) scale(1.02);}
+  .fabric-swatch[data-fabric="zigzag"] img{transform:translateY(-2%) scale(1.00);}
+  .fabric-swatch[data-fabric="neutralzigzag"] img{transform:translateY(-4%) scale(1.00);}
+  .fabric-swatch[data-fabric="houndstooth2"] img{transform:translateY(-4%) scale(1.00);}
   .fabric-swatch.selected{border-color:var(--ink);}
   .fabric-swatch:active{transform:scale(0.96);}
   .fabric-name{
@@ -749,6 +755,7 @@ function renderFabricGrid(containerId, pillowKey){
   FABRICS.forEach(f=>{
     const div = document.createElement("div");
     div.className = "fabric-swatch" + (state[pillowKey].fabric===f.id ? " selected":"");
+    div.dataset.fabric = f.id;
     div.innerHTML = `<img src="${getImage(f.id, currentWood)}" alt="${f.name}">`;
     div.addEventListener("click", ()=>{
       state[pillowKey].fabric = f.id;
