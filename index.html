@@ -162,13 +162,40 @@
     border:2.5px solid transparent;
     transition:border-color .15s ease, transform .1s ease;
   }
-  /* Fabric thumbnails are normalized to the Blush Floral reference framing. */
+  /* Fabric thumbnails are calibrated against the unchanged Blush Floral image.
+     Each fabric/wood image gets its own scale and vertical alignment because
+     the source photos have different framing and, in two cases, aspect ratios. */
   .fabric-swatch img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform-origin:center center;}
-  .fabric-swatch[data-fabric="houndstooth"] img{transform:translateY(2%) scale(.88);}
-  .fabric-swatch[data-fabric="greenplaid"] img{transform:translateY(-4%) scale(1.02);}
-  .fabric-swatch[data-fabric="zigzag"] img{transform:translateY(-2%) scale(1.00);}
-  .fabric-swatch[data-fabric="neutralzigzag"] img{transform:translateY(-4%) scale(1.00);}
-  .fabric-swatch[data-fabric="houndstooth2"] img{transform:translateY(-4%) scale(1.00);}
+  .fabric-swatch[data-fabric="houndstooth"][data-wood="light"]{background:#e4bebe;}
+  .fabric-swatch[data-fabric="houndstooth"][data-wood="light"] img{transform:translateY(.53%) scale(.923);}
+  .fabric-swatch[data-fabric="houndstooth"][data-wood="walnut"]{background:#e2b8bc;}
+  .fabric-swatch[data-fabric="houndstooth"][data-wood="walnut"] img{transform:translateY(.92%) scale(.967);}
+  .fabric-swatch[data-fabric="houndstooth"][data-wood="espresso"]{background:#e3b9bd;}
+  .fabric-swatch[data-fabric="houndstooth"][data-wood="espresso"] img{transform:translateY(.71%) scale(.967);}
+  .fabric-swatch[data-fabric="greenplaid"][data-wood="light"]{background:#e0cb8a;}
+  .fabric-swatch[data-fabric="greenplaid"][data-wood="light"] img{transform:translateY(.31%) scale(.967);}
+  .fabric-swatch[data-fabric="greenplaid"][data-wood="walnut"]{background:#e0c986;}
+  .fabric-swatch[data-fabric="greenplaid"][data-wood="walnut"] img{transform:translateY(.71%) scale(.979);}
+  .fabric-swatch[data-fabric="greenplaid"][data-wood="espresso"]{background:#efdb9e;}
+  .fabric-swatch[data-fabric="greenplaid"][data-wood="espresso"] img{transform:translateY(.31%) scale(.965);}
+  .fabric-swatch[data-fabric="zigzag"][data-wood="light"]{background:#dcd9e0;}
+  .fabric-swatch[data-fabric="zigzag"][data-wood="light"] img{transform:translateY(-2.83%) scale(.852);}
+  .fabric-swatch[data-fabric="zigzag"][data-wood="walnut"]{background:#d6d4d9;}
+  .fabric-swatch[data-fabric="zigzag"][data-wood="walnut"] img{transform:translateY(-1.83%) scale(.854);}
+  .fabric-swatch[data-fabric="zigzag"][data-wood="espresso"]{background:#e2d6ea;}
+  .fabric-swatch[data-fabric="zigzag"][data-wood="espresso"] img{transform:translateY(-.11%) scale(.932);}
+  .fabric-swatch[data-fabric="neutralzigzag"][data-wood="light"]{background:#dcd9df;}
+  .fabric-swatch[data-fabric="neutralzigzag"][data-wood="light"] img{transform:translateY(-.06%) scale(.867);}
+  .fabric-swatch[data-fabric="neutralzigzag"][data-wood="walnut"]{background:#d2d0d3;}
+  .fabric-swatch[data-fabric="neutralzigzag"][data-wood="walnut"] img{transform:translateY(.22%) scale(.870);}
+  .fabric-swatch[data-fabric="neutralzigzag"][data-wood="espresso"]{background:#d3e7de;}
+  .fabric-swatch[data-fabric="neutralzigzag"][data-wood="espresso"] img{transform:translateY(-.08%) scale(.948);}
+  .fabric-swatch[data-fabric="houndstooth2"][data-wood="light"]{background:#f6dccf;}
+  .fabric-swatch[data-fabric="houndstooth2"][data-wood="light"] img{transform:translateY(-.10%) scale(.990);}
+  .fabric-swatch[data-fabric="houndstooth2"][data-wood="walnut"]{background:#f6dccf;}
+  .fabric-swatch[data-fabric="houndstooth2"][data-wood="walnut"] img{transform:translateY(-.20%) scale(.985);}
+  .fabric-swatch[data-fabric="houndstooth2"][data-wood="espresso"]{background:#f6dccf;}
+  .fabric-swatch[data-fabric="houndstooth2"][data-wood="espresso"] img{transform:translateY(.60%) scale(1.005);}
   .fabric-swatch.selected{border-color:var(--ink);}
   .fabric-swatch:active{transform:scale(0.96);}
   .fabric-name{
@@ -756,6 +783,7 @@ function renderFabricGrid(containerId, pillowKey){
     const div = document.createElement("div");
     div.className = "fabric-swatch" + (state[pillowKey].fabric===f.id ? " selected":"");
     div.dataset.fabric = f.id;
+    div.dataset.wood = currentWood;
     div.innerHTML = `<img src="${getImage(f.id, currentWood)}" alt="${f.name}">`;
     div.addEventListener("click", ()=>{
       state[pillowKey].fabric = f.id;
