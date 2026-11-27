@@ -467,12 +467,10 @@
   .language-menu[hidden]{display:none;}
   .language-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;color:var(--ink);font:inherit;cursor:pointer;}
   .language-menu button:hover{background:var(--cream-2);}
-  #care-bg{z-index:110;align-items:flex-end;justify-content:center;padding:0;background:rgba(36,29,22,.5);overflow:hidden;}
-  #care-bg .care-modal{width:min(100%,520px);max-height:86dvh;height:auto;min-height:0;overflow-y:auto;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .325s ease;}
-  #care-bg.open .care-modal{transform:translateY(0);}
-  #care-bg .care-modal{padding-bottom:calc(24px + env(safe-area-inset-bottom));}
-  #care-bg .care-modal *{box-sizing:border-box;}
-  @media(max-width:560px){#care-bg .care-modal{width:100%;padding:22px 18px calc(24px + env(safe-area-inset-bottom));}}
+  #care-bg,#policy-bg{z-index:110;align-items:flex-end;justify-content:center;padding:0;background:rgba(36,29,22,.5);overflow:hidden;}
+  #care-bg .care-modal,#policy-bg .care-modal{position:relative;display:block;width:min(100%,600px);max-width:600px;max-height:86dvh;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .325s ease;background:var(--cream);padding:24px 22px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(36,29,22,.12);}
+  #care-bg.open .care-modal,#policy-bg.open .care-modal{transform:translateY(0);}
+  @media(max-width:560px){#care-bg .care-modal,#policy-bg .care-modal{width:100%;padding:22px 18px calc(24px + env(safe-area-inset-bottom));}}
 
 
   .header-inner{direction:ltr!important;}
@@ -492,6 +490,19 @@
   .lang-he .checkout-summary-row{direction:rtl;}
   .lang-he .care-modal ul{padding-inline-start:0;padding-inline-end:20px;}
 
+
+  #google_translate_element{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;left:-9999px!important;top:-9999px!important;}
+  .goog-te-banner-frame,.goog-te-gadget{display:none!important;}
+  body{top:0!important;}
+  .language-menu{width:min(300px,86vw);max-height:min(70vh,520px);overflow:hidden;display:flex;flex-direction:column;gap:6px;}
+  .language-menu[hidden]{display:none!important;}
+  .language-menu-title{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);padding:9px 12px 5px;font-weight:700;}
+  .language-menu-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;}
+  .language-choice{flex:0 0 auto;width:100%;text-align:start;border:0;background:transparent;padding:10px 12px;border-radius:9px;color:var(--ink);font:inherit;cursor:pointer;}
+  .language-choice:hover,.language-recommended{background:var(--cream-2);}
+  .language-recommended{font-weight:700;}
+  .lang-rtl .language-menu{text-align:right;}
+
 </style>
 </head>
 <body>
@@ -506,10 +517,7 @@
           <button class="icon-btn" id="language-toggle" type="button" aria-label="Choose language" aria-expanded="false" title="Language">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
           </button>
-          <div class="language-menu" id="language-menu" hidden>
-            <button type="button" data-language="en">English</button>
-            <button type="button" data-language="he" id="local-language-option" hidden>עברית</button>
-          </div>
+          <div class="language-menu" id="language-menu" hidden></div>
         </div>
         <button class="icon-btn" id="cart-open-btn" aria-label="Cart">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L23 6H6"/></svg>
@@ -1312,193 +1320,130 @@ checkoutForm.addEventListener("submit", (event)=>{
 })();
 
 
-// ---------- Language selector ----------
+// ---------- Global language system (Google Website Translator) ----------
 (function(){
-  const toggle = document.getElementById("language-toggle");
-  const menu = document.getElementById("language-menu");
-  const localOption = document.getElementById("local-language-option");
-  if(!toggle || !menu || !localOption) return;
+  const toggle=document.getElementById("language-toggle");
+  const menu=document.getElementById("language-menu");
+  if(!toggle||!menu) return;
 
-  const he = {
-    "Small in size.":"קטן במידות.",
-    "Big on comfort.":"גדול בנוחות.",
-    "A tiny pillow made for your everyday moments.":"כרית קטנה לרגעים הקטנים של היומיום.",
-    "Handcrafted":"עבודת יד",
-    "Made by hand with care":"מיוצרת בעבודת יד ובהקפדה",
-    "Designed for Comfort":"עוצבה לנוחות",
-    "For everyday use":"לשימוש יומיומי",
-    "Made for real life (moved above configurator to push it down the page)":"נוצרה לחיים האמיתיים",
-    "About TinyPillow":"על TinyPillow",
-    "TinyPillow brings comfort and style to your everyday moments. Lightweight and beautifully made to support you wherever you are.":"TinyPillow מביאה נוחות וסטייל לרגעים הקטנים של היומיום. קלה ומעוצבת בקפידה, כדי להעניק תמיכה בכל מקום.",
-    "Find your favorite":"מצאו את העיצוב האהוב עליכם",
-    "Choose Fabric — Pillow 1":"בחירת בד — כרית 1",
-    "Wood Tone — Pillow 1":"בחירת גוון עץ — כרית 1",
-    "Quantity":"כמות",
-    "1 Pillow · $79":"כרית אחת · $79",
-    "2 Pillows · $139":"שתי כריות · $139",
-    "Choose Fabric — Pillow 2":"בחירת בד — כרית 2",
-    "Wood Tone — Pillow 2":"בחירת גוון עץ — כרית 2",
-    "Add to Cart":"הוספה לעגלה",
-    "About":"אודות",
-    "Contact Us":"יצירת קשר",
-    "Returns Policy":"מדיניות החזרות",
-    "Privacy":"פרטיות",
-    "Terms & Conditions":"תנאים והגבלות",
-    "Accessibility Statement":"הצהרת נגישות",
-    "Shipping":"משלוחים",
-    "Product Details":"פרטי המוצר",
-    "Care & Cleaning":"טיפול וניקוי",
-    "TinyPillow © 2026. All rights reserved.":"TinyPillow © 2026. כל הזכויות שמורות.",
-    "Handmade with quality wood and fabric.":"מיוצר בעבודת יד מעץ ובדים איכותיים.",
-    "Your Cart":"סל הקניות",
-    "Your cart is empty":"סל הקניות שלך ריק",
-    "Total":"סה״כ",
-    "Checkout":"לתשלום",
-    "Back to website":"חזרה לאתר",
-    "← Back to website":"חזרה לאתר ←",
-    "Enter your contact and delivery details, then choose your preferred payment method.":"מלאו את פרטי הקשר והמשלוח, ולאחר מכן בחרו את אמצעי התשלום המועדף.",
-    "Contact details":"פרטי התקשרות",
-    "First name":"שם פרטי",
-    "Last name":"שם משפחה",
-    "Email":"דוא״ל",
-    "Phone":"טלפון",
-    "Shipping address":"כתובת למשלוח",
-    "Street":"רחוב",
-    "House number":"מספר בית",
-    "Apartment / unit (optional)":"דירה / יחידה (לא חובה)",
-    "City":"עיר",
-    "Delivery area":"אזור משלוח",
-    "Choose your area":"בחרו אזור משלוח",
-    "Center & Gush Dan":"מרכז וגוש דן",
-    "Jerusalem & Shfela":"ירושלים והשפלה",
-    "North":"צפון",
-    "South":"דרום",
-    "Remote area – Zone 3":"אזור מרוחק – אזור 3",
-    "Remote area – Zone 5":"אזור מרוחק – אזור 5",
-    "Delivery method":"שיטת משלוח",
-    "Home delivery":"משלוח עד הבית",
-    "Pickup point / locker":"נקודת איסוף / לוקר",
-    "Choose your delivery area and method to calculate shipping.":"בחרו אזור ושיטת משלוח לחישוב עלות המשלוח.",
-    "Enter delivery area":"יש לבחור אזור משלוח",
-    "Postal code":"מיקוד",
-    "Delivery notes (optional)":"הערות למשלוח (לא חובה)",
-    "Order summary":"סיכום ההזמנה",
-    "Preferred payment method":"אמצעי תשלום מועדף",
-    "Send order request":"שליחת בקשת הזמנה",
-    "Care & Cleaning Instructions":"הוראות טיפול וניקוי",
-    "To keep your TinyPillow looking fresh, clean, and beautiful for years to come, we recommend following these simple care instructions.":"כדי לשמור על מראה TinyPillow נקי, רענן ויפה לאורך שנים, מומלץ לפעול לפי הוראות הטיפול הפשוטות הבאות.",
-    "1. Regular Cleaning":"1. ניקוי שוטף",
-    "Vacuum the fabric using a soft upholstery brush attachment.":"שאבו את הבד באמצעות מברשת רכה המיועדת לריפוד.",
-    "Gently remove dust, dirt, and debris from the fabric surface.":"הסירו בעדינות אבק ולכלוך מפני שטח הבד.",
-    "Pay special attention to seams, edges, and corners.":"שימו לב במיוחד לתפרים, לקצוות ולפינות.",
-    "2. Deep Cleaning":"2. ניקוי יסודי",
-    "Use a fabric upholstery cleaner specifically designed for woven fabrics.":"השתמשו בחומר ניקוי לריפוד המיועד במיוחד לבדים ארוגים.",
-    "Choose a low-moisture foam cleaner with a neutral pH.":"בחרו חומר ניקוי מוקצף ודל־לחות בעל רמת pH ניטרלית.",
-    "Apply the cleaning solution to a clean microfiber cloth rather than spraying directly onto the fabric.":"מרחו את חומר הניקוי על מטלית מיקרופייבר נקייה, במקום לרסס ישירות על הבד.",
-    "Gently dab or wipe the surface using light, even strokes.":"טפחו או נגבו בעדינות בתנועות קלות ואחידות.",
-    "Clean small sections at a time.":"נקו בכל פעם אזור קטן.",
-    "Avoid excessive moisture and aggressive scrubbing.":"הימנעו מהרטבת יתר ומשפשוף חזק.",
-    "If needed, gently wipe away any remaining product with a clean, slightly damp microfiber cloth.":"במידת הצורך, נגבו בעדינות שאריות חומר בעזרת מטלית מיקרופייבר נקייה ולחה מעט.",
-    "3. Drying":"3. ייבוש",
-    "Allow the fabric to air-dry completely in a well-ventilated area.":"הניחו לבד להתייבש לחלוטין באוויר, במקום מאוורר היטב.",
-    "A fan can be used to improve airflow and speed up drying.":"אפשר להשתמש במאוורר לשיפור זרימת האוויר ולהאצת הייבוש.",
-    "Avoid direct sunlight and excessive heat.":"הימנעו מחשיפה לשמש ישירה ולחום גבוה.",
-    "Ensure the fabric is completely dry before using the product again.":"ודאו שהבד יבש לחלוטין לפני השימוש במוצר.",
-    "4. Protecting the Wooden Base":"4. שמירה על בסיס העץ",
-    "To preserve the natural beauty and finish of the wooden base:":"כדי לשמור על המראה הטבעי והגימור של בסיס העץ:",
-    "Avoid pouring or spraying water directly onto the cushion.":"הימנעו משפיכה או ריסוס של מים ישירות על הכרית.",
-    "Prevent cleaning solutions and excess moisture from reaching the wooden base.":"מנעו מגע של חומרי ניקוי ולחות עודפת עם בסיס העץ.",
-    "Wipe any accidental spills immediately with a dry cloth.":"נגבו מיד נוזלים שנשפכו בטעות באמצעות מטלית יבשה.",
-    "Do not use steam cleaners, as heat and moisture may damage the wood finish or adhesive.":"אין להשתמש במכשירי ניקוי בקיטור, שכן חום ולחות עלולים לפגוע בגימור העץ או בדבק.",
-    "5. Important Care Recommendations":"5. המלצות טיפול חשובות",
-    "Always test any cleaning product on a small, hidden area before applying it to the entire surface.":"בדקו כל חומר ניקוי באזור קטן ונסתר לפני השימוש בו על כל המשטח.",
-    "Avoid bleach, harsh chemicals, degreasers, and abrasive cleaning tools.":"הימנעו מאקונומיקה, כימיקלים חזקים, מסירי שומנים וכלי ניקוי שוחקים.",
-    "Do not use a washing machine or soak the fabric.":"אין לכבס במכונת כביסה או להשרות את הבד.",
-    "Avoid hard brushing or vigorous rubbing, which may damage the woven texture.":"הימנעו מהברשה קשה או משפשוף נמרץ שעלולים לפגוע במרקם הארוג.",
-    "Do not use vinegar or baking soda without first checking their compatibility with the fabric.":"אין להשתמש בחומץ או בסודה לשתייה לפני בדיקת התאמתם לבד.",
-    "Important Note:":"הערה חשובה:",
-    "This product is not machine washable. For best results, we recommend gentle, low-moisture upholstery cleaning to maintain the fabric’s appearance and protect the wooden base.":"אין לכבס מוצר זה במכונת כביסה. לקבלת התוצאות הטובות ביותר, מומלץ לנקות את הריפוד בעדינות ובמינימום לחות, כדי לשמור על מראה הבד ולהגן על בסיס העץ."
+  const languages=[
+    ["af","Afrikaans"],["sq","Shqip"],["am","አማርኛ"],["ar","العربية"],["hy","Հայերեն"],["az","Azərbaycanca"],
+    ["eu","Euskara"],["be","Беларуская"],["bn","বাংলা"],["bs","Bosanski"],["bg","Български"],["ca","Català"],
+    ["zh-CN","简体中文"],["zh-TW","繁體中文"],["hr","Hrvatski"],["cs","Čeština"],["da","Dansk"],["nl","Nederlands"],
+    ["en","English"],["et","Eesti"],["tl","Filipino"],["fi","Suomi"],["fr","Français"],["gl","Galego"],
+    ["ka","ქართული"],["de","Deutsch"],["el","Ελληνικά"],["gu","ગુજરાતી"],["ht","Kreyòl ayisyen"],["ha","Hausa"],
+    ["he","עברית"],["hi","हिन्दी"],["hu","Magyar"],["is","Íslenska"],["ig","Igbo"],["id","Bahasa Indonesia"],
+    ["ga","Gaeilge"],["it","Italiano"],["ja","日本語"],["jv","Basa Jawa"],["kn","ಕನ್ನಡ"],["kk","Қазақша"],
+    ["km","ខ្មែរ"],["ko","한국어"],["ku","Kurdî"],["ky","Кыргызча"],["lo","ລາວ"],["la","Latina"],
+    ["lv","Latviešu"],["lt","Lietuvių"],["lb","Lëtzebuergesch"],["mk","Македонски"],["mg","Malagasy"],
+    ["ms","Bahasa Melayu"],["ml","മലയാളം"],["mt","Malti"],["mi","Māori"],["mr","मराठी"],["mn","Монгол"],
+    ["my","မြန်မာ"],["ne","नेपाली"],["no","Norsk"],["ny","Chichewa"],["or","ଓଡ଼ିଆ"],["ps","پښتو"],
+    ["fa","فارسی"],["pl","Polski"],["pt","Português"],["pa","ਪੰਜਾਬੀ"],["ro","Română"],["ru","Русский"],
+    ["sm","Gagana Samoa"],["gd","Gàidhlig"],["sr","Српски"],["st","Sesotho"],["si","සිංහල"],["sk","Slovenčina"],
+    ["sl","Slovenščina"],["so","Soomaali"],["es","Español"],["su","Basa Sunda"],["sw","Kiswahili"],
+    ["sv","Svenska"],["tg","Тоҷикӣ"],["ta","தமிழ்"],["tt","Татарча"],["te","తెలుగు"],["th","ไทย"],
+    ["tr","Türkçe"],["uk","Українська"],["ur","اردو"],["uz","Oʻzbekcha"],["vi","Tiếng Việt"],["cy","Cymraeg"],
+    ["xh","isiXhosa"],["yi","ייִדיש"],["yo","Yorùbá"],["zu","isiZulu"]
+  ];
+  const countryLanguage={
+    IL:"he",FR:"fr",DE:"de",ES:"es",IT:"it",PT:"pt",BR:"pt",MX:"es",AR:"es",CL:"es",CO:"es",PE:"es",
+    JP:"ja",KR:"ko",CN:"zh-CN",TW:"zh-TW",TH:"th",VN:"vi",TR:"tr",RU:"ru",UA:"uk",PL:"pl",NL:"nl",
+    BE:null,CH:null,CA:null,IN:null,ZA:null,SG:null,IE:"en",GB:"en",US:"en",AU:"en",NZ:"en",
+    SE:"sv",NO:"no",DK:"da",FI:"fi",GR:"el",CZ:"cs",SK:"sk",HU:"hu",RO:"ro",BG:"bg",HR:"hr",
+    RS:"sr",SI:"sl",IS:"is",EE:"et",LV:"lv",LT:"lt",ID:"id",MY:"ms",PH:"tl",BD:"bn",PK:"ur",
+    NP:"ne",LK:"si",KH:"km",LA:"lo",MM:"my",ET:"am",KE:"sw",TZ:"sw",NG:null,GH:"en",EG:"ar",
+    SA:"ar",AE:"ar",QA:"ar",KW:"ar",JO:"ar",LB:"ar",MA:"ar",TN:"ar",DZ:"ar"
   };
+  let suggested="";
 
-  const originalNodes = new Map();
-  let activeLanguage = "en";
-  function walkTextNodes(root, callback){
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node){
-        if(!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        const p=node.parentElement;
-        if(!p || ["SCRIPT","STYLE","NOSCRIPT"].includes(p.tagName)) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
+  function addMenu(){
+    menu.innerHTML="";
+    const title=document.createElement("div");
+    title.className="language-menu-title";
+    title.textContent="Choose language";
+    menu.appendChild(title);
+    if(suggested){
+      const match=languages.find(x=>x[0]===suggested);
+      if(match){
+        const local=document.createElement("button");
+        local.type="button"; local.className="language-choice language-recommended";
+        local.dataset.lang=match[0]; local.textContent=match[1]+" · Recommended";
+        menu.appendChild(local);
       }
+    }
+    const list=document.createElement("div");
+    list.className="language-menu-list";
+    languages.forEach(([code,name])=>{
+      const b=document.createElement("button");
+      b.type="button"; b.className="language-choice"; b.dataset.lang=code; b.textContent=name;
+      list.appendChild(b);
     });
-    const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(callback);
+    menu.appendChild(list);
   }
-  function setLanguage(lang){
-    activeLanguage = lang;
-    const isHe = lang === "he";
-    document.documentElement.lang = lang;
-    document.documentElement.dir = isHe ? "rtl" : "ltr";
-    document.body.classList.toggle("lang-he", isHe);
-    walkTextNodes(document.body, node=>{
-      if(!originalNodes.has(node)) originalNodes.set(node,node.nodeValue);
-      const original=originalNodes.get(node);
-      const trimmed=original.trim();
-      if(isHe && he[trimmed]) node.nodeValue=node.nodeValue.replace(trimmed,he[trimmed]);
-      else node.nodeValue=original;
-    });
-    document.querySelectorAll("[placeholder]").forEach(el=>{
-      if(!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder=el.getAttribute("placeholder");
-    });
-    document.querySelectorAll("[aria-label]").forEach(el=>{
-      if(!el.dataset.originalAria) el.dataset.originalAria=el.getAttribute("aria-label");
-    });
-    toggle.setAttribute("aria-label", isHe ? "בחירת שפה" : "Choose language");
-    menu.querySelectorAll("[data-language]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.language===lang)));
-    localOption.textContent="עברית";
+
+  function setDirection(code){
+    const rtl=["ar","he","fa","ur","ps","yi"].includes(code);
+    document.documentElement.lang=code;
+    document.documentElement.dir=rtl?"rtl":"ltr";
+    document.body.classList.toggle("lang-rtl",rtl);
+    document.querySelector(".header-inner")?.style.setProperty("direction","ltr","important");
+    document.querySelector(".header-icons")?.style.setProperty("direction","ltr","important");
+    menu.style.direction=rtl?"rtl":"ltr";
   }
-  const dynamicTextObserver = new MutationObserver(records=>{
-    if(activeLanguage !== "he") return;
-    records.forEach(record=>record.addedNodes.forEach(added=>{
-      if(added.nodeType === Node.TEXT_NODE){
-        if(!originalNodes.has(added)) originalNodes.set(added,added.nodeValue);
-        const original=originalNodes.get(added);
-        const translated=he[original.trim()];
-        if(translated) added.nodeValue=original.replace(original.trim(),translated);
-      } else if(added.nodeType === Node.ELEMENT_NODE){
-        walkTextNodes(added,node=>{
-          if(!originalNodes.has(node)) originalNodes.set(node,node.nodeValue);
-          const original=originalNodes.get(node);
-          const translated=he[original.trim()];
-          if(translated) node.nodeValue=original.replace(original.trim(),translated);
-        });
-      }
-    }));
-  });
-  dynamicTextObserver.observe(document.body,{childList:true,subtree:true});
+
+  function applyLanguage(code){
+    if(code==="en"){
+      const frame=document.querySelector("iframe.goog-te-menu-frame");
+      const combo=document.querySelector(".goog-te-combo");
+      if(combo){combo.value="";combo.dispatchEvent(new Event("change"));}
+      setDirection("en");
+      return;
+    }
+    const combo=document.querySelector(".goog-te-combo");
+    if(!combo){toggle.title="Translation is loading. Please try again in a moment.";return;}
+    combo.value=code;
+    combo.dispatchEvent(new Event("change"));
+    setDirection(code);
+  }
 
   toggle.addEventListener("click",()=>{
     menu.hidden=!menu.hidden;
     toggle.setAttribute("aria-expanded",String(!menu.hidden));
   });
   menu.addEventListener("click",e=>{
-    const choice=e.target.closest("[data-language]");
-    if(!choice) return;
-    setLanguage(choice.dataset.language);
+    const choice=e.target.closest("[data-lang]");
+    if(!choice)return;
+    applyLanguage(choice.dataset.lang);
     menu.hidden=true;
     toggle.setAttribute("aria-expanded","false");
   });
   document.addEventListener("click",e=>{
     if(!e.target.closest(".language-control")){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}
   });
-  // Country detection only reveals a local-language option when it is known.
-  // The site always starts in English; Hebrew is offered for Israel.
+
+  window.googleTranslateElementInit=function(){
+    new google.translate.TranslateElement({
+      pageLanguage:"en",
+      includedLanguages:languages.map(x=>x[0]).filter(x=>x!=="en").join(","),
+      autoDisplay:false,
+      layout:google.translate.TranslateElement.InlineLayout.SIMPLE
+    },"google_translate_element");
+  };
+  const gt=document.createElement("script");
+  gt.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  gt.async=true;
+  document.head.appendChild(gt);
+
   fetch("https://ipapi.co/json/").then(r=>r.ok?r.json():Promise.reject())
-    .then(info=>{if(info && info.country_code==="IL") localOption.hidden=false;})
-    .catch(()=>{});
-})();
-</script>
+    .then(info=>{
+      const code=countryLanguage[info.country_code];
+      if(code){suggested=code;}
+      addMenu();
+    }).catch(()=>addMenu());
+  addMenu();
+})();</script>
 
 
+<div id="google_translate_element" aria-hidden="true"></div>
 </body>
 </html>
