@@ -720,9 +720,9 @@ function detectCurrency(){
     if(CURRENCY_PRICES[forced]) return forced;
     const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
     const lang = (navigator.language || "");
-    const m = lang.match(/[-_]([A-Za-z]{2})/);
+    const m = lang.match(/[-_]([A-Za-z]{2})\b/);
     const region = m ? m[1].toUpperCase() : "";
-    if(tz.includes("Jerusalem") || tz.includes("Tel_Aviv") || region === "IL" || (!region && /^he/i.test(lang))) return "ILS";
+    if(tz.includes("Jerusalem") || tz.includes("Tel_Aviv") || region === "IL" || (!region && /^he\b/i.test(lang))) return "ILS";
     const EU = ["AT","BE","CY","DE","EE","ES","FI","FR","GR","HR","IE","IT","LT","LU","LV","MT","NL","PT","SI","SK"];
     if(EU.includes(region) || (tz.startsWith("Europe/") && !["US","CA","AU","NZ"].includes(region))) return "EUR";
     return "USD";
@@ -931,19 +931,7 @@ document.getElementById("order-btn").addEventListener("click", ()=>{
   if(cart.length===0) return;
   const lines = cart.map(i=>"- " + i.label + " (" + i.meta + ") — " + fmt(i.price));
   const total = cart.reduce((s,i)=>s+i.price, 0);
-  const body = "Hi TinyPillow,
-
-I'd like to order:
-
-" + lines.join("
-") + "
-
-Total: " + fmt(total) + "
-
-Name:
-Shipping address:
-Phone:
-";
+  const body = "Hi TinyPillow,\n\nI'd like to order:\n\n" + lines.join("\n") + "\n\nTotal: " + fmt(total) + "\n\nName:\nShipping address:\nPhone:\n";
   location.href = "mailto:TinyPillow10@gmail.com?subject=" + encodeURIComponent("TinyPillow order") + "&body=" + encodeURIComponent(body);
 });
 
