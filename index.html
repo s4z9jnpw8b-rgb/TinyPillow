@@ -503,6 +503,15 @@
   .language-recommended{font-weight:700;}
   .lang-rtl .language-menu{text-align:right;}
 
+
+  body.sheet-open{overflow:hidden;}
+  #care-bg .care-modal{touch-action:pan-y;}
+  .care-grabber{height:18px;display:flex;align-items:flex-start;justify-content:center;margin:-10px 0 8px;cursor:grab;touch-action:none;}
+  .care-grabber span{display:block;width:42px;height:4px;border-radius:99px;background:rgba(34,27,20,.24);}
+  .care-head{align-items:center;}
+  #care-bg .care-modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+  @media(min-width:700px){#care-bg .care-modal{border-radius:20px 20px 0 0;}}
+
 </style>
 </head>
 <body>
@@ -725,6 +734,7 @@
 <!-- Care & Cleaning -->
 <div class="modal-bg" id="care-bg" aria-hidden="true">
   <div class="modal care-modal" role="dialog" aria-modal="true" aria-labelledby="care-title">
+    <div class="care-grabber" aria-hidden="true"><span></span></div>
     <div class="care-head">
       <h3 id="care-title">Care &amp; Cleaning Instructions</h3>
       <button class="care-close" id="care-close" aria-label="Close">&times;</button>
@@ -1162,36 +1172,72 @@ checkoutForm.addEventListener("submit", (event)=>{
   const link = document.getElementById("care-link");
   const closeBtn = document.getElementById("care-close");
   if(!bg || !link || !closeBtn) return;
-  let lastFocus = null;
+  const sheet = bg.querySelector(".care-modal");
+  const grabber = bg.querySelector(".care-grabber");
+  let lastFocus = null, startY = 0, currentY = 0, dragging = false;
+
   function openCare(){
     if(bg.classList.contains("open")) return;
     lastFocus = document.activeElement;
     bg.classList.add("open");
     bg.setAttribute("aria-hidden","false");
-    bg.querySelector(".modal").scrollTop = 0;
+    document.body.classList.add("sheet-open");
+    sheet.scrollTop = 0;
     closeBtn.focus({preventScroll:true});
   }
   function closeCare(){
+    if(!bg.classList.contains("open")) return;
     bg.classList.remove("open");
     bg.setAttribute("aria-hidden","true");
+    document.body.classList.remove("sheet-open");
+    sheet.style.transform = "";
     if(location.hash === "#care"){
       try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
     }
     if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
-  link.addEventListener("click", (e)=>{
-    e.preventDefault();
-    openCare();
-    try{ history.replaceState(null,"","#care"); }catch(err){}
+  function dragStart(e){
+    if(!bg.classList.contains("open")) return;
+    dragging = true;
+    startY = e.clientY;
+    currentY = 0;
+    sheet.style.transition = "none";
+    if(e.currentTarget.setPointerCapture && e.pointerId !== undefined){
+      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
+    }
+  }
+  function dragMove(e){
+    if(!dragging) return;
+    currentY = Math.max(0, e.clientY - startY);
+    sheet.style.transform = `translateY(${currentY}px)`;
+  }
+  function dragEnd(){
+    if(!dragging) return;
+    dragging = false;
+    sheet.style.transition = "";
+    if(currentY > Math.min(140, sheet.offsetHeight * .22)) closeCare();
+    else sheet.style.transform = "";
+    currentY = 0;
+  }
+
+  link.addEventListener("click", e=>{
+    e.preventDefault(); openCare();
+    try{history.replaceState(null,"","#care");}catch(_){}
   });
-  closeBtn.addEventListener("click", closeCare);
-  bg.addEventListener("click", (e)=>{ if(e.target === bg) closeCare(); });
-  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && bg.classList.contains("open")) closeCare(); });
-  window.addEventListener("hashchange", ()=>{ if(location.hash === "#care") openCare(); });
-  if(location.hash === "#care") openCare();
+  closeBtn.addEventListener("click",closeCare);
+  bg.addEventListener("click",e=>{if(e.target===bg) closeCare();});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && bg.classList.contains("open")) closeCare();
+  });
+  window.addEventListener("hashchange",()=>{if(location.hash==="#care") openCare();});
+  if(grabber){
+    grabber.addEventListener("pointerdown",dragStart);
+    grabber.addEventListener("pointermove",dragMove);
+    grabber.addEventListener("pointerup",dragEnd);
+    grabber.addEventListener("pointercancel",dragEnd);
+  }
+  if(location.hash==="#care") openCare();
 })();
-
-
 // ---------- Policy sheets ----------
 (function(){
   const MAIL = '<a href="mailto:TinyPillow10@gmail.com">TinyPillow10@gmail.com</a>';
@@ -1376,7 +1422,10 @@ checkoutForm.addEventListener("submit", (event)=>{
     title.className = "language-menu-title"; title.textContent = "Choose language";
     menu.appendChild(title);
     const list = document.createElement("div"); list.className = "language-menu-list";
-    languagesFor(ipCountry || guessCountry()).forEach(code=>{
+    const coreLanguages = ["en","he","es","fr","de","pt","it","ru","ar"];
+    const detectedLanguages = languagesFor(ipCountry || guessCountry());
+    const visibleLanguages = coreLanguages.concat(detectedLanguages.filter(code=>!coreLanguages.includes(code)));
+    visibleLanguages.forEach(code=>{
       const b = document.createElement("button");
       b.type = "button"; b.className = "language-choice notranslate"; b.setAttribute("translate", "no");
       b.dataset.lang = code; b.lang = code; b.textContent = NAME[code];
