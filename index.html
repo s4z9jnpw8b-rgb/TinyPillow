@@ -320,6 +320,27 @@
     margin-top:14px;
   }
   .notice-box b{color:var(--ink);}
+  .checkout-modal{max-height:92vh;padding-bottom:calc(26px + env(safe-area-inset-bottom));}
+  .checkout-intro{font-family:sans-serif;color:var(--ink-soft);font-size:.86rem;line-height:1.5;margin:0 0 18px;}
+  .checkout-section{margin:20px 0 0;}
+  .checkout-section h4{font-family:"Playfair Display",Georgia,serif;font-size:1.12rem;margin:0 0 12px;}
+  .checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .checkout-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .checkout-field.full{grid-column:1/-1;}
+  .checkout-field label{font:600 .76rem sans-serif;color:var(--ink-soft);}
+  .checkout-field input,.checkout-field textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;font: .9rem sans-serif;outline:none;}
+  .checkout-field input:focus,.checkout-field textarea:focus{border-color:var(--ink);}
+  .checkout-field textarea{min-height:72px;resize:vertical;}
+  .checkout-summary{background:var(--cream-2);border-radius:12px;padding:13px 14px;font: .82rem/1.55 sans-serif;color:var(--ink-soft);}
+  .checkout-summary-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;}
+  .checkout-summary-total{border-top:1px solid var(--line);margin-top:7px;padding-top:9px;color:var(--ink);font-weight:700;font-size:.96rem;}
+  .payment-options{display:grid;gap:9px;}
+  .payment-option{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 14px;cursor:pointer;transition:border-color .2s ease,background .2s ease;}
+  .payment-option:has(input:checked){border:1.5px solid var(--ink);background:var(--cream-2);}
+  .payment-option input{accent-color:var(--ink);width:17px;height:17px;margin:0;}
+  .payment-option span{font:600 .92rem sans-serif;color:var(--ink);}
+  .payment-mark{margin-left:auto;font:700 .78rem sans-serif;letter-spacing:-.3px;color:var(--ink-soft);}
+  .checkout-submit{margin-top:20px;}
 
   @media (min-width:521px){
     .wrap{box-shadow:0 0 60px rgba(0,0,0,0.06);}
@@ -572,14 +593,55 @@
   </div>
 </div>
 
-<!-- Checkout Modal -->
+<!-- Checkout -->
 <div class="modal-bg" id="modal-bg">
-  <div class="modal">
-    <h3>Checkout</h3>
-    <p class="modal-sub">Review your cart and send us your order request</p>
-
-    <button class="pay-btn pay-card" id="order-btn">Send order request</button>
-    <div class="notice-box">We will email you to confirm your order details and send a secure payment link. Prefer to write directly? <a href="mailto:TinyPillow10@gmail.com">TinyPillow10@gmail.com</a></div>
+  <div class="modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <h3 id="checkout-title">Checkout</h3>
+    <p class="checkout-intro">Enter your contact and delivery details, then choose your preferred payment method.</p>
+    <form id="checkout-form">
+      <div class="checkout-section" style="margin-top:0">
+        <h4>Order summary</h4>
+        <div class="checkout-summary" id="checkout-summary"></div>
+      </div>
+      <div class="checkout-section">
+        <h4>Contact details</h4>
+        <div class="checkout-grid">
+          <div class="checkout-field"><label for="checkout-first">First name</label><input id="checkout-first" name="firstName" autocomplete="given-name" required></div>
+          <div class="checkout-field"><label for="checkout-last">Last name</label><input id="checkout-last" name="lastName" autocomplete="family-name" required></div>
+          <div class="checkout-field full"><label for="checkout-email">Email</label><input id="checkout-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="checkout-field full"><label for="checkout-phone">Phone</label><input id="checkout-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        </div>
+      </div>
+      <div class="checkout-section">
+        <h4>Shipping address</h4>
+        <div class="checkout-grid">
+          <div class="checkout-field full"><label for="checkout-street">Street</label><input id="checkout-street" name="street" autocomplete="address-line1" required></div>
+          <div class="checkout-field"><label for="checkout-house">House number</label><input id="checkout-house" name="houseNumber" required></div>
+          <div class="checkout-field"><label for="checkout-apartment">Apartment / unit (optional)</label><input id="checkout-apartment" name="apartment" autocomplete="address-line2"></div>
+          <div class="checkout-field"><label for="checkout-city">City</label><input id="checkout-city" name="city" autocomplete="address-level2" required></div>
+          <div class="checkout-field full">
+            <label for="checkout-delivery">Delivery method</label>
+            <select id="checkout-delivery" name="deliveryMethod" required style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;font:.9rem sans-serif;">
+              <option value="home" selected>Home delivery</option>
+              <option value="pickup">Pickup point / post office</option>
+            </select>
+            <small id="shipping-hint" style="color:var(--ink-soft);font:.76rem/1.45 sans-serif;">Enter your city to calculate the estimated delivery cost.</small>
+          </div>
+          <div class="checkout-field"><label for="checkout-postal">Postal code</label><input id="checkout-postal" name="postalCode" autocomplete="postal-code"></div>
+          <div class="checkout-field full"><label for="checkout-notes">Delivery notes (optional)</label><textarea id="checkout-notes" name="deliveryNotes"></textarea></div>
+        </div>
+      </div>
+      <div class="checkout-section">
+        <h4>Preferred payment method</h4>
+        <div class="payment-options">
+          <label class="payment-option"><input type="radio" name="paymentMethod" value="Apple Pay" required><span>Apple Pay</span><strong class="payment-mark">Pay</strong></label>
+          <label class="payment-option"><input type="radio" name="paymentMethod" value="Google Pay" required><span>Google Pay</span><strong class="payment-mark">G Pay</strong></label>
+          <label class="payment-option"><input type="radio" name="paymentMethod" value="PayPal" required><span>PayPal</span><strong class="payment-mark">PayPal</strong></label>
+        </div>
+      </div>
+      <button class="btn btn-block btn-lg checkout-submit" type="submit" id="order-btn">Send order request</button>
+    </form>
+    <div class="notice-box">No payment will be taken on this page. We’ll contact you to confirm your order and arrange payment using your selected method. Shipping prices are estimates based on publicly listed rates and will be confirmed before dispatch. Prefer to write directly? <a href="mailto:TinyPillow10@gmail.com">TinyPillow10@gmail.com</a></div>
   </div>
 </div>
 
@@ -919,6 +981,7 @@ document.getElementById("drawer-bg").addEventListener("click", closeDrawer);
 // ---------- Checkout modal ----------
 function openModal(){
   if(cart.length===0){ return; }
+  updateCheckoutSummary();
   document.getElementById("modal-bg").classList.add("open");
 }
 function closeModal(){
@@ -929,13 +992,48 @@ document.getElementById("modal-bg").addEventListener("click", (e)=>{
   if(e.target.id==="modal-bg") closeModal();
 });
 
-// ---------- Checkout: order request by email ----------
-document.getElementById("order-btn").addEventListener("click", ()=>{
+// ---------- Checkout form and order request by email ----------
+function getShippingQuote(){
+  const city = (document.getElementById("checkout-city")?.value || "").trim().toLowerCase().replace(/[״"]/g, "");
+  const method = document.getElementById("checkout-delivery")?.value || "home";
+  if(!city) return {cost: 0, label: "Enter city", ready: false};
+  if(method === "pickup") return {cost: 29, label: "Pickup point / post office", ready: true};
+  const telAvivNames = ["תל אביב", "תל אביב-יפו", "תל אביב יפו", "tel aviv", "tel-aviv", "tel aviv-yafo", "tel aviv yafo"];
+  return telAvivNames.includes(city)
+    ? {cost: 45, label: "Home delivery · Tel Aviv", ready: true}
+    : {cost: 55, label: "Home delivery · Outside Tel Aviv", ready: true};
+}
+function updateCheckoutSummary(){
+  const summary = document.getElementById("checkout-summary");
+  if(!summary) return;
+  const subtotal = cart.reduce((sum,item)=>sum+item.price,0);
+  const shipping = getShippingQuote();
+  const total = subtotal + shipping.cost;
+  const shippingText = shipping.ready ? "₪" + shipping.cost : "Calculated after city";
+  summary.innerHTML = cart.map(item=>`<div class="checkout-summary-row"><span>${item.label} · ${item.meta}</span><strong>${fmt(item.price)}</strong></div>`).join("")
+    + `<div class="checkout-summary-row"><span>Shipping · ${shipping.label}</span><strong>${shippingText}</strong></div>`
+    + `<div class="checkout-summary-row checkout-summary-total"><span>Total</span><strong>${shipping.ready ? fmt(total) : fmt(subtotal) + " + shipping"}</strong></div>`;
+  const hint = document.getElementById("shipping-hint");
+  if(hint) hint.textContent = shipping.ready
+    ? `Estimated shipping: ₪${shipping.cost}. Final availability and price will be confirmed with you.`
+    : "Choose a delivery method and enter your city to calculate shipping.";
+}
+const checkoutForm = document.getElementById("checkout-form");
+document.getElementById("checkout-city").addEventListener("input", updateCheckoutSummary);
+document.getElementById("checkout-delivery").addEventListener("change", updateCheckoutSummary);
+checkoutForm.addEventListener("submit", (event)=>{
+  event.preventDefault();
   if(cart.length===0) return;
-  const lines = cart.map(i=>"- " + i.label + " (" + i.meta + ") — " + fmt(i.price));
-  const total = cart.reduce((s,i)=>s+i.price, 0);
-  const body = "Hi TinyPillow,\n\nI'd like to order:\n\n" + lines.join("\n") + "\n\nTotal: " + fmt(total) + "\n\nName:\nShipping address:\nPhone:\n";
-  location.href = "mailto:TinyPillow10@gmail.com?subject=" + encodeURIComponent("TinyPillow order") + "&body=" + encodeURIComponent(body);
+  if(!checkoutForm.reportValidity()) return;
+  const data = new FormData(checkoutForm);
+  const lines = cart.map(item=>"- " + item.label + " (" + item.meta + ") — " + fmt(item.price));
+  const subtotal = cart.reduce((sum,item)=>sum+item.price,0);
+  const shipping = getShippingQuote();
+  if(!shipping.ready){ document.getElementById("checkout-city").focus(); return; }
+  const total = subtotal + shipping.cost;
+  const address = [data.get("street") + " " + data.get("houseNumber"), data.get("apartment") ? "Apt " + data.get("apartment") : "", data.get("city"), data.get("postalCode")].filter(Boolean).join(", ");
+  const body = "Hi TinyPillow,\n\nI'd like to place this order:\n\n" + lines.join("\n") + "\n\nSubtotal: " + fmt(subtotal) + "\\nShipping: ₪" + shipping.cost + " (" + shipping.label + ")\\nTotal: " + fmt(total) + "\n\nCustomer details:\nName: " + data.get("firstName") + " " + data.get("lastName") + "\nEmail: " + data.get("email") + "\nPhone: " + data.get("phone") + "\n\nShipping address: " + address + "\nDelivery notes: " + (data.get("deliveryNotes") || "None") + "\n\nPreferred payment method: " + data.get("paymentMethod") + "\n\nPlease contact me to confirm the order and arrange payment. No payment has been made yet.";
+  location.href = "mailto:TinyPillow10@gmail.com?subject=" + encodeURIComponent("TinyPillow order request") + "&body=" + encodeURIComponent(body);
 });
 
 // ---------- Lifestyle scene carousel (swipe + dots) ----------
