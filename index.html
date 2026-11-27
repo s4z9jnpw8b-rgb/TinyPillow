@@ -292,15 +292,15 @@
   .modal-bg{
     position:fixed;inset:0;background:rgba(36,29,22,0.5);
     z-index:95;opacity:0;pointer-events:none;transition:opacity 0.26s ease;
-    display:flex;align-items:flex-end;
+    display:flex;align-items:stretch;background:var(--cream);overflow-y:auto;
   }
   .modal-bg.open{opacity:1;pointer-events:auto;}
   .modal{
-    background:var(--cream);width:100%;
-    border-radius:24px 24px 0 0;
+    background:var(--cream);width:100%;min-height:100dvh;
+    border-radius:0;
     padding:24px 22px calc(24px + env(safe-area-inset-bottom));
     transform:translateY(20px);transition:transform 0.325s ease;
-    max-height:85vh;overflow-y:auto;
+    max-height:none;height:100dvh;overflow-y:auto;
   }
   .modal-bg.open .modal{transform:translateY(0);}
   .modal h3{margin:0 0 6px;font-size:1.4rem;}
@@ -321,24 +321,24 @@
   }
   .notice-box b{color:var(--ink);}
   .checkout-modal{max-height:92vh;padding-bottom:calc(26px + env(safe-area-inset-bottom));}
-  .checkout-intro{font-family:sans-serif;color:var(--ink-soft);font-size:.86rem;line-height:1.5;margin:0 0 18px;}
+  .checkout-intro{font-family:inherit;color:var(--ink-soft);font-size:.86rem;line-height:1.5;margin:0 0 18px;}
   .checkout-section{margin:20px 0 0;}
-  .checkout-section h4{font-family:"Playfair Display",Georgia,serif;font-size:1.12rem;margin:0 0 12px;}
+  .checkout-section h4{font-family:inherit;font-size:1.12rem;margin:0 0 12px;}
   .checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .checkout-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
   .checkout-field.full{grid-column:1/-1;}
-  .checkout-field label{font:600 .76rem sans-serif;color:var(--ink-soft);}
-  .checkout-field input,.checkout-field textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;font: .9rem sans-serif;outline:none;}
+  .checkout-field label{font:600 .76rem inherit;color:var(--ink-soft);}
+  .checkout-field input,.checkout-field textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;font:inherit;outline:none;}
   .checkout-field input:focus,.checkout-field textarea:focus{border-color:var(--ink);}
   .checkout-field textarea{min-height:72px;resize:vertical;}
-  .checkout-summary{background:var(--cream-2);border-radius:12px;padding:13px 14px;font: .82rem/1.55 sans-serif;color:var(--ink-soft);}
+  .checkout-summary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font:inherit;color:var(--ink-soft);}
   .checkout-summary-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;}
   .checkout-summary-total{border-top:1px solid var(--line);margin-top:7px;padding-top:9px;color:var(--ink);font-weight:700;font-size:.96rem;}
   .payment-options{display:grid;gap:9px;}
   .payment-option{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 14px;cursor:pointer;transition:border-color .2s ease,background .2s ease;}
   .payment-option:has(input:checked){border:1.5px solid var(--ink);background:var(--cream-2);}
   .payment-option input{accent-color:var(--ink);width:17px;height:17px;margin:0;}
-  .payment-option span{font:600 .92rem sans-serif;color:var(--ink);}
+  .payment-option span{font:600 .92rem inherit;color:var(--ink);}
   .payment-mark{margin-left:auto;font:700 .78rem sans-serif;letter-spacing:-.3px;color:var(--ink-soft);}
   .checkout-submit{margin-top:20px;}
 
@@ -599,10 +599,6 @@
     <h3 id="checkout-title">Checkout</h3>
     <p class="checkout-intro">Enter your contact and delivery details, then choose your preferred payment method.</p>
     <form id="checkout-form">
-      <div class="checkout-section" style="margin-top:0">
-        <h4>Order summary</h4>
-        <div class="checkout-summary" id="checkout-summary"></div>
-      </div>
       <div class="checkout-section">
         <h4>Contact details</h4>
         <div class="checkout-grid">
@@ -621,7 +617,7 @@
           <div class="checkout-field"><label for="checkout-city">City</label><input id="checkout-city" name="city" autocomplete="address-level2" required></div>
           <div class="checkout-field full">
             <label for="checkout-delivery">Delivery method</label>
-            <select id="checkout-delivery" name="deliveryMethod" required style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;font:.9rem sans-serif;">
+            <select id="checkout-delivery" name="deliveryMethod" required style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;font:inherit;">
               <option value="home" selected>Home delivery</option>
               <option value="pickup">Pickup point / post office</option>
             </select>
@@ -630,6 +626,10 @@
           <div class="checkout-field"><label for="checkout-postal">Postal code</label><input id="checkout-postal" name="postalCode" autocomplete="postal-code"></div>
           <div class="checkout-field full"><label for="checkout-notes">Delivery notes (optional)</label><textarea id="checkout-notes" name="deliveryNotes"></textarea></div>
         </div>
+      </div>
+      <div class="checkout-section" style="margin-top:0">
+        <h4>Order summary</h4>
+        <div class="checkout-summary" id="checkout-summary"></div>
       </div>
       <div class="checkout-section">
         <h4>Preferred payment method</h4>
@@ -641,7 +641,6 @@
       </div>
       <button class="btn btn-block btn-lg checkout-submit" type="submit" id="order-btn">Send order request</button>
     </form>
-    <div class="notice-box">No payment will be taken on this page. We’ll contact you to confirm your order and arrange payment using your selected method. Shipping prices are estimates based on publicly listed rates and will be confirmed before dispatch. Prefer to write directly? <a href="mailto:TinyPillow10@gmail.com">TinyPillow10@gmail.com</a></div>
   </div>
 </div>
 
@@ -979,18 +978,25 @@ document.getElementById("drawer-close").addEventListener("click", closeDrawer);
 document.getElementById("drawer-bg").addEventListener("click", closeDrawer);
 
 // ---------- Checkout modal ----------
+let checkoutHistoryOpen = false;
 function openModal(){
   if(cart.length===0){ return; }
   updateCheckoutSummary();
   document.getElementById("modal-bg").classList.add("open");
+  document.body.style.overflow = "hidden";
+  if(!checkoutHistoryOpen){ history.pushState({tinyPillowCheckout:true}, "", "#checkout"); checkoutHistoryOpen = true; }
 }
-function closeModal(){
+function closeModal(fromHistory=false){
   document.getElementById("modal-bg").classList.remove("open");
+  document.body.style.overflow = "";
+  if(checkoutHistoryOpen && !fromHistory){ checkoutHistoryOpen = false; history.back(); }
+  else checkoutHistoryOpen = false;
 }
-document.getElementById("checkout-btn").addEventListener("click", openModal);
-document.getElementById("modal-bg").addEventListener("click", (e)=>{
-  if(e.target.id==="modal-bg") closeModal();
+window.addEventListener("popstate", ()=>{
+  if(document.getElementById("modal-bg").classList.contains("open")) closeModal(true);
 });
+document.getElementById("checkout-btn").addEventListener("click", openModal);
+
 
 // ---------- Checkout form and order request by email ----------
 function getShippingQuote(){
@@ -1231,7 +1237,7 @@ checkoutForm.addEventListener("submit", (event)=>{
     sheet.addEventListener("touchend", end);
     sheet.addEventListener("touchcancel", end);
   }
-  ["care-bg","modal-bg","policy-bg"].forEach(id=>attach(document.getElementById(id)));
+  ["care-bg","policy-bg"].forEach(id=>attach(document.getElementById(id)));
 })();
 
 </script>
