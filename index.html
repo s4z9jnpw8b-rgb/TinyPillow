@@ -11,7 +11,8 @@
 <meta property="og:title" content="TinyPillow — Small in size. Big on comfort.">
 <meta property="og:description" content="Handmade small pillows with a quality wooden base. Choose your fabric and wood tone.">
 <meta property="og:url" content="https://tinypillow.shop/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"TinyPillow","description":"Handmade small pillow with a quality wooden base, in six fabrics and three wood tones.","brand":{"@type":"Brand","name":"TinyPillow"},"material":"Fabric, foam, birch plywood","offers":{"@type":"Offer","priceCurrency":"USD","price":"79.00","url":"https://tinypillow.shop/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"TinyPillow","description":"Handmade small pillow with a quality wooden base, in six fabrics and three wood tones.","brand":{"@type":"Brand","name":"TinyPillow"},"material":"Fabric, foam, birch plywood","offers":{"@type":"Offer","priceCurrency":"USD","price":"79.00","url":"https://tinypillow.shop/"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -460,6 +461,19 @@
   .care-modal ul{margin:0;padding-inline-start:20px;font-family:"Inter",sans-serif;font-size:.88rem;line-height:1.6;color:var(--ink-soft);}
   .care-modal li{margin-bottom:6px;}
   .care-modal hr{border:none;border-top:1px solid var(--line);margin:24px 0 16px;}
+
+  .language-control{position:relative;display:flex;align-items:center;}
+  .language-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:130;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:150px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.12);}
+  .language-menu[hidden]{display:none;}
+  .language-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;color:var(--ink);font:inherit;cursor:pointer;}
+  .language-menu button:hover{background:var(--cream-2);}
+  #care-bg{z-index:110;align-items:flex-end;justify-content:center;padding:0;background:rgba(36,29,22,.5);overflow:hidden;}
+  #care-bg .care-modal{width:min(100%,520px);max-height:86dvh;height:auto;min-height:0;overflow-y:auto;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .325s ease;}
+  #care-bg.open .care-modal{transform:translateY(0);}
+  #care-bg .care-modal{padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+  #care-bg .care-modal *{box-sizing:border-box;}
+  @media(max-width:560px){#care-bg .care-modal{width:100%;padding:22px 18px calc(24px + env(safe-area-inset-bottom));}}
+
 </style>
 </head>
 <body>
@@ -474,6 +488,15 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L23 6H6"/></svg>
           <span class="cart-badge hide" id="cart-badge">0</span>
         </button>
+        <div class="language-control">
+          <button class="icon-btn" id="language-toggle" type="button" aria-label="Choose language" aria-expanded="false" title="Language">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          </button>
+          <div class="language-menu" id="language-menu" hidden>
+            <button type="button" data-language="en">English</button>
+            <button type="button" data-language="he" id="local-language-option" hidden>עברית</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -1045,7 +1068,7 @@ function updateCheckoutSummary(){
   const subtotal = cart.reduce((sum,item)=>sum+item.price,0);
   const shipping = getShippingQuote();
   const total = subtotal + shipping.cost;
-  const shippingText = shipping.ready ? "₪" + shipping.cost : "Calculated after city";
+  const shippingText = shipping.ready ? "₪" + shipping.cost : "Enter delivery area";
   summary.innerHTML = cart.map(item=>`<div class="checkout-summary-row"><span>${item.label} · ${item.meta}</span><strong>${fmt(item.price)}</strong></div>`).join("")
     + `<div class="checkout-summary-row"><span>Shipping · ${shipping.label}</span><strong>${shippingText}</strong></div>`
     + `<div class="checkout-summary-row checkout-summary-total"><span>Total</span><strong>${shipping.ready ? fmt(total) : fmt(subtotal) + " + shipping"}</strong></div>`;
@@ -1269,6 +1292,91 @@ checkoutForm.addEventListener("submit", (event)=>{
   }
   ["care-bg","policy-bg"].forEach(id=>attach(document.getElementById(id)));
 })();
+
+
+// ---------- Language selector ----------
+(function(){
+  const toggle = document.getElementById("language-toggle");
+  const menu = document.getElementById("language-menu");
+  const localOption = document.getElementById("local-language-option");
+  if(!toggle || !menu || !localOption) return;
+
+  const translations = {
+    en: {},
+    he: {
+      "Your Cart":"העגלה שלך",
+      "Your cart is empty":"העגלה שלך ריקה",
+      "Checkout":"לתשלום",
+      "Care & Cleaning":"טיפול וניקוי",
+      "Care & Cleaning Instructions":"הוראות טיפול וניקוי",
+      "First name":"שם פרטי",
+      "Last name":"שם משפחה",
+      "Email":"אימייל",
+      "Phone":"טלפון",
+      "Street":"רחוב",
+      "House number":"מספר בית",
+      "Apartment / unit (optional)":"דירה / יחידה (לא חובה)",
+      "City":"עיר",
+      "Delivery area":"אזור משלוח",
+      "Delivery method":"שיטת משלוח",
+      "Postal code":"מיקוד",
+      "Delivery notes (optional)":"הערות למשלוח (לא חובה)",
+      "Order summary":"סיכום הזמנה",
+      "Send order request":"שליחת בקשת הזמנה",
+      "Back to website":"חזרה לאתר",
+      "Enter delivery area":"יש לבחור אזור משלוח",
+      "Center & Gush Dan":"מרכז וגוש דן",
+      "Jerusalem & Shfela":"ירושלים והשפלה",
+      "North":"צפון",
+      "South":"דרום",
+      "Remote area – Zone 3":"אזור מרוחק – אזור 3",
+      "Remote area – Zone 5":"אזור מרוחק – אזור 5",
+      "Home delivery":"משלוח עד הבית",
+      "Pickup point / locker":"נקודת איסוף / לוקר"
+    }
+  };
+  let current = "en";
+  function translatePage(lang){
+    current = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    const dict = translations[lang] || {};
+    document.querySelectorAll("body *").forEach(el=>{
+      if(el.children.length === 0 && el.textContent.trim() && dict[el.textContent.trim()]){
+        if(!el.dataset.originalText) el.dataset.originalText = el.textContent;
+        el.textContent = lang === "en" ? (el.dataset.originalText || el.textContent) : dict[el.textContent.trim()];
+      }
+      if(el.hasAttribute("placeholder")){
+        const original = el.dataset.originalPlaceholder || el.getAttribute("placeholder");
+        if(!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder = original;
+        if(lang === "en") el.setAttribute("placeholder", original);
+      }
+    });
+    menu.querySelectorAll("[data-language]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.language===lang)));
+    toggle.setAttribute("aria-label", lang === "he" ? "בחירת שפה" : "Choose language");
+  }
+  toggle.addEventListener("click", ()=>{
+    menu.hidden = !menu.hidden;
+    toggle.setAttribute("aria-expanded", String(!menu.hidden));
+  });
+  menu.addEventListener("click", e=>{
+    const b = e.target.closest("[data-language]");
+    if(!b) return;
+    translatePage(b.dataset.language);
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded","false");
+  });
+  document.addEventListener("click", e=>{
+    if(!e.target.closest(".language-control")){ menu.hidden = true; toggle.setAttribute("aria-expanded","false"); }
+  });
+  // Use coarse country-level IP geolocation only to decide whether to offer Hebrew.
+  // English remains the default everywhere. If lookup fails, the language menu stays English-only.
+  fetch("https://ipapi.co/json/")
+    .then(r=>r.ok ? r.json() : Promise.reject())
+    .then(info=>{ if(info && info.country_code === "IL") localOption.hidden = false; })
+    .catch(()=>{});
+})();
+
 
 </script>
 
