@@ -542,7 +542,31 @@
   .lang-rtl .config-card,.lang-rtl .preview{overflow:hidden;}
   .lang-rtl .fabric-grid,.lang-rtl .wood-row{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
 
-\n  #preview-img.preview-natural-scale{transform:scale(.88);transform-origin:center center;}\n</style>
+\n  #preview-img.preview-natural-scale{transform:scale(.88);transform-origin:center center;}\n
+  .tp-cookie-consent[hidden],.tp-cookie-reopen[hidden]{display:none!important;}
+  .tp-cookie-consent{position:fixed;inset:0;z-index:10000;background:rgba(25,20,16,.48);display:flex;align-items:flex-end;justify-content:center;padding:18px;box-sizing:border-box;}
+  .tp-cookie-card{width:min(100%,650px);max-height:min(82dvh,720px);overflow:auto;background:var(--cream,#f4f0e6);color:var(--ink,#241d16);border:1px solid rgba(65,48,32,.12);border-radius:22px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,.22);font-family:inherit;}
+  .tp-cookie-eyebrow{font-size:.7rem;letter-spacing:.16em;font-weight:700;color:var(--ink-soft,#776b5d);margin-bottom:8px;}
+  .tp-cookie-card h2{font-size:1.35rem;line-height:1.2;margin:0 0 10px;}
+  .tp-cookie-card p{font-size:.92rem;line-height:1.6;margin:0 0 18px;color:var(--ink-soft,#62594f);}
+  .tp-cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .tp-cookie-actions button,.tp-cookie-settings>button{min-height:46px;border:1px solid var(--ink,#241d16);border-radius:999px;padding:10px 14px;background:transparent;color:var(--ink,#241d16);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;}
+  .tp-cookie-actions #tp-cookie-accept{background:var(--ink,#241d16);color:var(--cream,#f4f0e6);}
+  .tp-cookie-actions #tp-cookie-manage{grid-column:1/-1;}
+  .tp-cookie-settings{border-top:1px solid var(--line,#d8d0c3);margin-top:17px;padding-top:15px;}
+  .tp-cookie-setting{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line,#d8d0c3);}
+  .tp-cookie-setting div{display:flex;flex-direction:column;gap:4px;}
+  .tp-cookie-setting small{font-size:.78rem;line-height:1.45;color:var(--ink-soft,#62594f);}
+  .tp-cookie-setting input{width:22px;height:22px;accent-color:var(--ink,#241d16);flex:0 0 auto;}
+  .tp-cookie-always{font-size:.78rem;font-weight:700;white-space:nowrap;}
+  .tp-cookie-settings>button{width:100%;margin-top:14px;background:var(--ink,#241d16);color:var(--cream,#f4f0e6);}
+  .tp-cookie-privacy{display:inline-block;margin-top:15px;font-size:.78rem;color:var(--ink-soft,#62594f);text-decoration:underline;}
+  .tp-cookie-reopen{position:fixed;z-index:900;bottom:12px;left:12px;border:1px solid var(--line,#d8d0c3);background:var(--cream,#f4f0e6);color:var(--ink,#241d16);border-radius:999px;padding:8px 12px;font-family:inherit;font-size:.72rem;font-weight:500;box-shadow:0 4px 18px rgba(0,0,0,.08);cursor:pointer;}
+  .lang-rtl .tp-cookie-card{direction:rtl;text-align:right;}
+  .lang-rtl .tp-cookie-reopen{left:auto;right:12px;}
+  @media(max-width:560px){.tp-cookie-consent{padding:10px;align-items:flex-end;}.tp-cookie-card{padding:21px 18px;border-radius:19px;}.tp-cookie-actions{grid-template-columns:1fr;}.tp-cookie-actions #tp-cookie-manage{grid-column:auto;}}
+
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1465,7 +1489,9 @@ checkoutForm.addEventListener("submit", (event)=>{
     const coreLanguages = ["en","he","es","fr","de","pt","it","ru","ar"];
     const detectedLanguages = languagesFor(ipCountry || guessCountry());
     const visibleLanguages = coreLanguages.concat(detectedLanguages.filter(code=>!coreLanguages.includes(code)));
-    visibleLanguages.forEach(code=>{
+    const orderedLanguages = visibleLanguages.filter(code=>code!=="he" && code!=="ar");
+    orderedLanguages.push("he","ar");
+    orderedLanguages.forEach(code=>{
       const b = document.createElement("button");
       b.type = "button"; b.className = "language-choice notranslate"; b.setAttribute("translate", "no");
       b.dataset.lang = code; b.lang = code; b.textContent = NAME[code];
@@ -1491,6 +1517,24 @@ checkoutForm.addEventListener("submit", (event)=>{
   }
   // ---- Professional translations for the main languages; every other language uses Google ----
   const DICT = {"Small in size.":{"he":"קטנה בגודל.","es":"Pequeño en tamaño.","fr":"Petit par la taille.","de":"Klein in der Größe.","pt":"Pequena no tamanho.","it":"Piccolo nelle dimensioni.","ru":"Маленькая по размеру.","ar":"صغيرة الحجم."},"Big on comfort.":{"he":"גדולה בנוחות.","es":"Enorme en comodidad.","fr":"Grand par le confort.","de":"Groß im Komfort.","pt":"Grande no conforto.","it":"Grande nel comfort.","ru":"Большая по комфорту.","ar":"كبيرة في الراحة."},"A tiny pillow made for your everyday moments.":{"he":"כרית קטנה שנוצרה לרגעים היומיומיים שלך.","es":"Un pequeño cojín hecho para tus momentos cotidianos.","fr":"Un petit coussin conçu pour vos moments du quotidien.","de":"Ein kleines Kissen für deine Alltagsmomente.","pt":"Uma almofada pequenina feita para os seus momentos do dia a dia.","it":"Un piccolo cuscino pensato per i tuoi momenti di ogni giorno.","ru":"Маленькая подушка для ваших повседневных моментов.","ar":"وسادة صغيرة صُنعت للحظاتك اليومية."},"Handcrafted":{"he":"עבודת יד","es":"Hecho a mano","fr":"Fait main","de":"Handgefertigt","pt":"Feito à mão","it":"Fatto a mano","ru":"Ручная работа","ar":"صناعة يدوية"},"Made by hand with care":{"he":"נוצר בעבודת יד, בקפידה","es":"Hecho a mano con cuidado","fr":"Fabriqué à la main avec soin","de":"Mit Sorgfalt von Hand gefertigt","pt":"Feito à mão com cuidado","it":"Fatto a mano con cura","ru":"Сделано вручную с заботой","ar":"صُنع يدويًا بعناية"},"Designed for Comfort":{"he":"מעוצבת לנוחות","es":"Diseñado para la comodidad","fr":"Conçu pour le confort","de":"Für Komfort entworfen","pt":"Pensado para o conforto","it":"Progettato per il comfort","ru":"Создано для комфорта","ar":"مصمم للراحة"},"For everyday use":{"he":"לשימוש יומיומי","es":"Para el uso diario","fr":"Pour un usage quotidien","de":"Für den täglichen Gebrauch","pt":"Para uso diário","it":"Per l'uso quotidiano","ru":"Для ежедневного использования","ar":"للاستخدام اليومي"},"About TinyPillow":{"he":"אודות TinyPillow","es":"Sobre TinyPillow","fr":"À propos de TinyPillow","de":"Über TinyPillow","pt":"Sobre a TinyPillow","it":"Informazioni su TinyPillow","ru":"О TinyPillow","ar":"عن TinyPillow"},"TinyPillow brings comfort and style to your everyday moments. Lightweight and beautifully made to support you wherever you are.":{"he":"TinyPillow מביאה נוחות וסגנון לרגעים היומיומיים שלך. קלה ויפהפייה בעיצובה, כדי לתמוך בך בכל מקום.","es":"TinyPillow aporta comodidad y estilo a tus momentos cotidianos. Ligero y bellamente hecho para acompañarte donde estés.","fr":"TinyPillow apporte confort et style à vos moments du quotidien. Légère et magnifiquement conçue pour vous soutenir où que vous soyez.","de":"TinyPillow bringt Komfort und Stil in deine Alltagsmomente. Leicht und wunderschön gefertigt, um dich überall zu unterstützen.","pt":"A TinyPillow traz conforto e estilo aos seus momentos do dia a dia. Leve e lindamente feita para apoiar você onde quer que esteja.","it":"TinyPillow porta comfort e stile ai tuoi momenti di ogni giorno. Leggero e splendidamente realizzato per sostenerti ovunque tu sia.","ru":"TinyPillow дарит комфорт и стиль вашим повседневным моментам. Лёгкая и красиво сделанная, чтобы поддерживать вас, где бы вы ни были.","ar":"تضفي TinyPillow الراحة والأناقة على لحظاتك اليومية. خفيفة الوزن ومصنوعة بإتقان لتدعمك أينما كنت."},"Find your favorite":{"he":"מצאו את האהובה עליכם","es":"Encuentra tu favorito","fr":"Trouvez votre préféré","de":"Finde deinen Favoriten","pt":"Encontre a sua favorita","it":"Trova il tuo preferito","ru":"Найдите свою любимую","ar":"اعثر على المفضلة لديك"},"Light Houndstooth":{"he":"פפיטה בהירה","es":"Pata de gallo clara","fr":"Pied-de-poule clair","de":"Helles Hahnentrittmuster","pt":"Pied-de-poule claro","it":"Pied-de-poule chiaro","ru":"Светлая «гусиная лапка»","ar":"هاوندستوث فاتح"},"Green Plaid":{"he":"משבצות ירוקות","es":"Cuadros verdes","fr":"Tartan vert","de":"Grünes Karomuster","pt":"Xadrez verde","it":"Tartan verde","ru":"Зелёная клетка","ar":"كاروهات خضراء"},"Blush Floral":{"he":"פרחוני ורדרד","es":"Floral rosado","fr":"Fleuri rose poudré","de":"Zartrosa Blumenmuster","pt":"Floral rosa-claro","it":"Floreale rosa tenue","ru":"Нежно-розовые цветы","ar":"زهور وردية ناعمة"},"Autumn Zigzag":{"he":"זיגזג סתווי","es":"Zigzag otoñal","fr":"Zigzag automnal","de":"Herbstlicher Zickzack","pt":"Zigue-zague outonal","it":"Zigzag autunnale","ru":"Осенний зигзаг","ar":"متعرج خريفي"},"Neutral Zigzag":{"he":"זיגזג ניטרלי","es":"Zigzag neutro","fr":"Zigzag neutre","de":"Neutraler Zickzack","pt":"Zigue-zague neutro","it":"Zigzag neutro","ru":"Нейтральный зигзаг","ar":"متعرج محايد"},"Classic Houndstooth":{"he":"פפיטה קלאסית","es":"Pata de gallo clásica","fr":"Pied-de-poule classique","de":"Klassisches Hahnentrittmuster","pt":"Pied-de-poule clássico","it":"Pied-de-poule classico","ru":"Классическая «гусиная лапка»","ar":"هاوندستوث كلاسيكي"},"Choose Fabric — Pillow 1":{"he":"בחרו בד — כרית 1","es":"Elige la tela — Cojín 1","fr":"Choisissez le tissu — Coussin 1","de":"Stoff wählen — Kissen 1","pt":"Escolha o tecido — Almofada 1","it":"Scegli il tessuto — Cuscino 1","ru":"Выберите ткань — Подушка 1","ar":"اختر القماش — الوسادة 1"},"Wood Tone — Pillow 1":{"he":"גוון העץ — כרית 1","es":"Tono de madera — Cojín 1","fr":"Teinte du bois — Coussin 1","de":"Holzton — Kissen 1","pt":"Tom da madeira — Almofada 1","it":"Tonalità del legno — Cuscino 1","ru":"Оттенок дерева — Подушка 1","ar":"لون الخشب — الوسادة 1"},"Choose Fabric — Pillow 2":{"he":"בחרו בד — כרית 2","es":"Elige la tela — Cojín 2","fr":"Choisissez le tissu — Coussin 2","de":"Stoff wählen — Kissen 2","pt":"Escolha o tecido — Almofada 2","it":"Scegli il tessuto — Cuscino 2","ru":"Выберите ткань — Подушка 2","ar":"اختر القماش — الوسادة 2"},"Wood Tone — Pillow 2":{"he":"גוון העץ — כרית 2","es":"Tono de madera — Cojín 2","fr":"Teinte du bois — Coussin 2","de":"Holzton — Kissen 2","pt":"Tom da madeira — Almofada 2","it":"Tonalità del legno — Cuscino 2","ru":"Оттенок дерева — Подушка 2","ar":"لون الخشب — الوسادة 2"},"Natural":{"he":"טבעי","es":"Natural","fr":"Naturel","de":"Natur","pt":"Natural","it":"Naturale","ru":"Натуральный","ar":"طبيعي"},"Walnut":{"he":"אגוז","es":"Nogal","fr":"Noyer","de":"Nussbaum","pt":"Nogueira","it":"Noce","ru":"Орех","ar":"الجوز"},"Espresso":{"he":"אספרסו","es":"Espresso","fr":"Espresso","de":"Espresso","pt":"Espresso","it":"Espresso","ru":"Эспрессо","ar":"إسبريسو"},"Quantity":{"he":"כמות","es":"Cantidad","fr":"Quantité","de":"Menge","pt":"Quantidade","it":"Quantità","ru":"Количество","ar":"الكمية"},"1 Pillow":{"he":"כרית אחת","es":"1 cojín","fr":"1 coussin","de":"1 Kissen","pt":"1 almofada","it":"1 cuscino","ru":"1 подушка","ar":"وسادة واحدة"},"2 Pillows":{"he":"2 כריות","es":"2 cojines","fr":"2 coussins","de":"2 Kissen","pt":"2 almofadas","it":"2 cuscini","ru":"2 подушки","ar":"وسادتان"},"Add to Cart":{"he":"הוספה לעגלה","es":"Añadir al carrito","fr":"Ajouter au panier","de":"In den Warenkorb","pt":"Adicionar ao carrinho","it":"Aggiungi al carrello","ru":"В корзину","ar":"أضف إلى السلة"},"About":{"he":"אודות","es":"Acerca de","fr":"À propos","de":"Über uns","pt":"Sobre","it":"Chi siamo","ru":"О нас","ar":"من نحن"},"Contact Us":{"he":"צור קשר","es":"Contáctanos","fr":"Nous contacter","de":"Kontakt","pt":"Fale conosco","it":"Contattaci","ru":"Связаться с нами","ar":"اتصل بنا"},"Returns Policy":{"he":"מדיניות החזרות","es":"Política de devoluciones","fr":"Politique de retour","de":"Rückgaberichtlinie","pt":"Política de devoluções","it":"Politica di reso","ru":"Политика возврата","ar":"سياسة الإرجاع"},"Privacy":{"he":"פרטיות","es":"Privacidad","fr":"Confidentialité","de":"Datenschutz","pt":"Privacidade","it":"Privacy","ru":"Конфиденциальность","ar":"الخصوصية"},"Terms & Conditions":{"he":"תנאי שימוש","es":"Términos y condiciones","fr":"Conditions générales","de":"AGB","pt":"Termos e condições","it":"Termini e condizioni","ru":"Условия использования","ar":"الشروط والأحكام"},"Accessibility Statement":{"he":"הצהרת נגישות","es":"Declaración de accesibilidad","fr":"Déclaration d'accessibilité","de":"Barrierefreiheit","pt":"Declaração de acessibilidade","it":"Dichiarazione di accessibilità","ru":"Доступность","ar":"بيان إمكانية الوصول"},"Shipping":{"he":"משלוחים","es":"Envíos","fr":"Livraison","de":"Versand","pt":"Envio","it":"Spedizione","ru":"Доставка","ar":"الشحن"},"Product Details":{"he":"פרטי המוצר","es":"Detalles del producto","fr":"Détails du produit","de":"Produktdetails","pt":"Detalhes do produto","it":"Dettagli del prodotto","ru":"О товаре","ar":"تفاصيل المنتج"},"Care & Cleaning":{"he":"טיפול וניקוי","es":"Cuidado y limpieza","fr":"Entretien et nettoyage","de":"Pflege und Reinigung","pt":"Cuidados e limpeza","it":"Cura e pulizia","ru":"Уход и чистка","ar":"العناية والتنظيف"},"TinyPillow © 2026. All rights reserved.":{"he":"TinyPillow © 2026. כל הזכויות שמורות.","es":"TinyPillow © 2026. Todos los derechos reservados.","fr":"TinyPillow © 2026. Tous droits réservés.","de":"TinyPillow © 2026. Alle Rechte vorbehalten.","pt":"TinyPillow © 2026. Todos os direitos reservados.","it":"TinyPillow © 2026. Tutti i diritti riservati.","ru":"TinyPillow © 2026. Все права защищены.","ar":"TinyPillow © 2026. جميع الحقوق محفوظة."},"Handmade with quality wood and fabric.":{"he":"מיוצר בעבודת יד מעץ ובד איכותיים.","es":"Hecho a mano con madera y tela de calidad.","fr":"Fabriqué à la main avec du bois et du tissu de qualité.","de":"Handgefertigt aus hochwertigem Holz und Stoff.","pt":"Feito à mão com madeira e tecido de qualidade.","it":"Fatto a mano con legno e tessuto di qualità.","ru":"Сделано вручную из качественного дерева и ткани.","ar":"مصنوع يدويًا من خشب وقماش عالي الجودة."},"Your Cart":{"he":"העגלה שלך","es":"Tu carrito","fr":"Votre panier","de":"Dein Warenkorb","pt":"O seu carrinho","it":"Il tuo carrello","ru":"Ваша корзина","ar":"سلتك"},"Your cart is empty":{"he":"העגלה שלך ריקה","es":"Tu carrito está vacío","fr":"Votre panier est vide","de":"Dein Warenkorb ist leer","pt":"O seu carrinho está vazio","it":"Il tuo carrello è vuoto","ru":"Ваша корзина пуста","ar":"سلتك فارغة"},"Total":{"he":"סה״כ","es":"Total","fr":"Total","de":"Gesamt","pt":"Total","it":"Totale","ru":"Итого","ar":"الإجمالي"},"Checkout":{"he":"לתשלום","es":"Finalizar compra","fr":"Passer la commande","de":"Zur Kasse","pt":"Finalizar compra","it":"Vai alla cassa","ru":"Оформить заказ","ar":"إتمام الشراء"},"← Back to website":{"he":"← חזרה לאתר","es":"← Volver al sitio","fr":"← Retour au site","de":"← Zurück zur Website","pt":"← Voltar ao site","it":"← Torna al sito","ru":"← Назад на сайт","ar":"← العودة إلى الموقع"},"Enter your contact and delivery details, then choose your preferred payment method.":{"he":"הזינו את פרטי הקשר והמשלוח, ואז בחרו את אמצעי התשלום המועדף.","es":"Introduce tus datos de contacto y de entrega y elige tu método de pago preferido.","fr":"Saisissez vos coordonnées et votre adresse de livraison, puis choisissez votre mode de paiement.","de":"Gib deine Kontakt- und Lieferdaten ein und wähle dann deine bevorzugte Zahlungsart.","pt":"Introduza os seus dados de contacto e de entrega e escolha o método de pagamento preferido.","it":"Inserisci i tuoi dati di contatto e di consegna, poi scegli il metodo di pagamento preferito.","ru":"Введите контактные данные и адрес доставки, затем выберите способ оплаты.","ar":"أدخل بيانات الاتصال والتوصيل، ثم اختر طريقة الدفع المفضلة لديك."},"Contact details":{"he":"פרטי קשר","es":"Datos de contacto","fr":"Coordonnées","de":"Kontaktdaten","pt":"Dados de contacto","it":"Dati di contatto","ru":"Контактные данные","ar":"بيانات الاتصال"},"First name":{"he":"שם פרטי","es":"Nombre","fr":"Prénom","de":"Vorname","pt":"Nome","it":"Nome","ru":"Имя","ar":"الاسم الأول"},"Last name":{"he":"שם משפחה","es":"Apellidos","fr":"Nom","de":"Nachname","pt":"Apelido","it":"Cognome","ru":"Фамилия","ar":"اسم العائلة"},"Email":{"he":"אימייל","es":"Correo electrónico","fr":"E-mail","de":"E-Mail","pt":"E-mail","it":"E-mail","ru":"Эл. почта","ar":"البريد الإلكتروني"},"Phone":{"he":"טלפון","es":"Teléfono","fr":"Téléphone","de":"Telefon","pt":"Telefone","it":"Telefono","ru":"Телефон","ar":"الهاتف"},"Shipping address":{"he":"כתובת למשלוח","es":"Dirección de envío","fr":"Adresse de livraison","de":"Lieferadresse","pt":"Morada de entrega","it":"Indirizzo di spedizione","ru":"Адрес доставки","ar":"عنوان الشحن"},"Street":{"he":"רחוב","es":"Calle","fr":"Rue","de":"Straße","pt":"Rua","it":"Via","ru":"Улица","ar":"الشارع"},"House number":{"he":"מספר בית","es":"Número","fr":"Numéro","de":"Hausnummer","pt":"Número","it":"Numero civico","ru":"Номер дома","ar":"رقم المنزل"},"Apartment / unit (optional)":{"he":"דירה / יחידה (לא חובה)","es":"Piso / puerta (opcional)","fr":"Appartement / unité (facultatif)","de":"Wohnung / Einheit (optional)","pt":"Apartamento / fração (opcional)","it":"Appartamento / interno (facoltativo)","ru":"Квартира / помещение (необязательно)","ar":"الشقة / الوحدة (اختياري)"},"City":{"he":"עיר","es":"Ciudad","fr":"Ville","de":"Stadt","pt":"Cidade","it":"Città","ru":"Город","ar":"المدينة"},"Delivery area":{"he":"אזור משלוח","es":"Zona de entrega","fr":"Zone de livraison","de":"Liefergebiet","pt":"Zona de entrega","it":"Zona di consegna","ru":"Зона доставки","ar":"منطقة التوصيل"},"Choose your area":{"he":"בחרו אזור","es":"Elige tu zona","fr":"Choisissez votre zone","de":"Wähle dein Gebiet","pt":"Escolha a sua zona","it":"Scegli la tua zona","ru":"Выберите зону","ar":"اختر منطقتك"},"Center & Gush Dan":{"he":"מרכז וגוש דן","es":"Centro y Gush Dan","fr":"Centre et Gush Dan","de":"Zentrum & Gusch Dan","pt":"Centro e Gush Dan","it":"Centro e Gush Dan","ru":"Центр и Гуш-Дан","ar":"المركز وغوش دان"},"Jerusalem & Shfela":{"he":"ירושלים והשפלה","es":"Jerusalén y la Sefelá","fr":"Jérusalem et la Shéphélah","de":"Jerusalem & Schefela","pt":"Jerusalém e Shfela","it":"Gerusalemme e Shfela","ru":"Иерусалим и Шфела","ar":"القدس والشفيلا"},"North":{"he":"צפון","es":"Norte","fr":"Nord","de":"Norden","pt":"Norte","it":"Nord","ru":"Север","ar":"الشمال"},"South":{"he":"דרום","es":"Sur","fr":"Sud","de":"Süden","pt":"Sul","it":"Sud","ru":"Юг","ar":"الجنوب"},"Remote area – Zone 3":{"he":"אזור מרוחק – אזור 3","es":"Zona remota – Zona 3","fr":"Zone éloignée – Zone 3","de":"Abgelegenes Gebiet – Zone 3","pt":"Zona remota – Zona 3","it":"Zona remota – Zona 3","ru":"Удалённый район – зона 3","ar":"منطقة نائية – المنطقة 3"},"Remote area – Zone 5":{"he":"אזור מרוחק – אזור 5","es":"Zona remota – Zona 5","fr":"Zone éloignée – Zone 5","de":"Abgelegenes Gebiet – Zone 5","pt":"Zona remota – Zona 5","it":"Zona remota – Zona 5","ru":"Удалённый район – зона 5","ar":"منطقة نائية – المنطقة 5"},"Delivery method":{"he":"שיטת משלוח","es":"Método de entrega","fr":"Mode de livraison","de":"Liefermethode","pt":"Método de entrega","it":"Metodo di consegna","ru":"Способ доставки","ar":"طريقة التوصيل"},"Home delivery":{"he":"משלוח עד הבית","es":"Entrega a domicilio","fr":"Livraison à domicile","de":"Lieferung nach Hause","pt":"Entrega ao domicílio","it":"Consegna a domicilio","ru":"Доставка на дом","ar":"التوصيل إلى المنزل"},"Pickup point / locker":{"he":"נקודת איסוף / לוקר","es":"Punto de recogida / taquilla","fr":"Point relais / consigne","de":"Abholstelle / Paketfach","pt":"Ponto de recolha / cacifo","it":"Punto di ritiro / locker","ru":"Пункт выдачи / постамат","ar":"نقطة استلام / خزانة"},"Choose your delivery area and method to calculate shipping.":{"he":"בחרו אזור ושיטת משלוח כדי לחשב את עלות המשלוח.","es":"Elige tu zona y método de entrega para calcular el envío.","fr":"Choisissez votre zone et votre mode de livraison pour calculer les frais d'expédition.","de":"Wähle Liefergebiet und Liefermethode, um die Versandkosten zu berechnen.","pt":"Escolha a zona e o método de entrega para calcular o envio.","it":"Scegli zona e metodo di consegna per calcolare la spedizione.","ru":"Выберите зону и способ доставки, чтобы рассчитать стоимость доставки.","ar":"اختر منطقة التوصيل وطريقته لحساب تكلفة الشحن."},"Postal code":{"he":"מיקוד","es":"Código postal","fr":"Code postal","de":"Postleitzahl","pt":"Código postal","it":"CAP","ru":"Почтовый индекс","ar":"الرمز البريدي"},"Delivery notes (optional)":{"he":"הערות למשלוח (לא חובה)","es":"Notas de entrega (opcional)","fr":"Notes de livraison (facultatif)","de":"Lieferhinweise (optional)","pt":"Notas de entrega (opcional)","it":"Note per la consegna (facoltativo)","ru":"Примечания к доставке (необязательно)","ar":"ملاحظات التوصيل (اختياري)"},"Order summary":{"he":"סיכום הזמנה","es":"Resumen del pedido","fr":"Récapitulatif de la commande","de":"Bestellübersicht","pt":"Resumo do pedido","it":"Riepilogo dell'ordine","ru":"Ваш заказ","ar":"ملخص الطلب"},"Preferred payment method":{"he":"אמצעי תשלום מועדף","es":"Método de pago preferido","fr":"Mode de paiement préféré","de":"Bevorzugte Zahlungsart","pt":"Método de pagamento preferido","it":"Metodo di pagamento preferito","ru":"Предпочтительный способ оплаты","ar":"طريقة الدفع المفضلة"},"Send order request":{"he":"שליחת בקשת הזמנה","es":"Enviar solicitud de pedido","fr":"Envoyer la demande de commande","de":"Bestellanfrage senden","pt":"Enviar pedido","it":"Invia richiesta d'ordine","ru":"Отправить заявку на заказ","ar":"إرسال طلب الشراء"},"Language":{"he":"שפה","es":"Idioma","fr":"Langue","de":"Sprache","pt":"Idioma","it":"Lingua","ru":"Язык","ar":"اللغة"},"Cart":{"he":"עגלה","es":"Carrito","fr":"Panier","de":"Warenkorb","pt":"Carrinho","it":"Carrello","ru":"Корзина","ar":"السلة"},"Natural wood":{"he":"עץ טבעי","es":"Madera natural","fr":"Bois naturel","de":"Naturholz","pt":"Madeira natural","it":"Legno naturale","ru":"Натуральное дерево","ar":"خشب طبيعي"},"Walnut wood":{"he":"עץ אגוז","es":"Madera de nogal","fr":"Bois de noyer","de":"Nussbaumholz","pt":"Madeira de nogueira","it":"Legno di noce","ru":"Ореховое дерево","ar":"خشب الجوز"},"Espresso wood":{"he":"עץ אספרסו","es":"Madera espresso","fr":"Bois expresso","de":"Espresso-Holz","pt":"Madeira espresso","it":"Legno espresso","ru":"Дерево «эспрессо»","ar":"خشب إسبريسو"},"Social media":{"he":"רשתות חברתיות","es":"Redes sociales","fr":"Réseaux sociaux","de":"Soziale Medien","pt":"Redes sociais","it":"Social media","ru":"Соцсети","ar":"وسائل التواصل الاجتماعي"},"Policies and information":{"he":"מדיניות ומידע","es":"Políticas e información","fr":"Politiques et informations","de":"Richtlinien und Informationen","pt":"Políticas e informações","it":"Politiche e informazioni","ru":"Политики и информация","ar":"السياسات والمعلومات"},"Close cart":{"he":"סגירת העגלה","es":"Cerrar carrito","fr":"Fermer le panier","de":"Warenkorb schließen","pt":"Fechar carrinho","it":"Chiudi carrello","ru":"Закрыть корзину","ar":"إغلاق السلة"},"Remove":{"he":"הסרה","es":"Eliminar","fr":"Supprimer","de":"Entfernen","pt":"Remover","it":"Rimuovi","ru":"Удалить","ar":"إزالة"},"Choose a delivery method and enter your city to calculate shipping.":{"he":"בחרו שיטת משלוח והזינו עיר כדי לחשב את עלות המשלוח.","es":"Elige un método de entrega e introduce tu ciudad para calcular el envío.","fr":"Choisissez un mode de livraison et saisissez votre ville pour calculer les frais d'expédition.","de":"Wähle eine Liefermethode und gib deine Stadt ein, um die Versandkosten zu berechnen.","pt":"Escolha um método de entrega e introduza a sua cidade para calcular o envio.","it":"Scegli un metodo di consegna e inserisci la tua città per calcolare la spedizione.","ru":"Выберите способ доставки и введите город, чтобы рассчитать стоимость доставки.","ar":"اختر طريقة التوصيل وأدخل مدينتك لحساب تكلفة الشحن."},"Choose delivery area":{"he":"בחרו אזור משלוח","es":"Elige la zona de entrega","fr":"Choisissez la zone de livraison","de":"Liefergebiet wählen","pt":"Escolha a zona de entrega","it":"Scegli la zona di consegna","ru":"Выберите зону доставки","ar":"اختر منطقة التوصيل"},"Enter delivery area":{"he":"הזינו אזור משלוח","es":"Introduce la zona de entrega","fr":"Saisissez la zone de livraison","de":"Liefergebiet eingeben","pt":"Introduza a zona de entrega","it":"Inserisci la zona di consegna","ru":"Введите зону доставки","ar":"أدخل منطقة التوصيل"},"shipping":{"he":"משלוח","es":"envío","fr":"livraison","de":"Versand","pt":"envio","it":"spedizione","ru":"доставка","ar":"شحن"}};
+
+  Object.assign(DICT,{
+    "YOUR PRIVACY":{"he":"הפרטיות שלך","es":"TU PRIVACIDAD","fr":"VOTRE CONFIDENTIALITÉ","de":"IHRE PRIVATSPHÄRE","pt":"SUA PRIVACIDADE","it":"LA TUA PRIVACY","ru":"ВАША КОНФИДЕНЦИАЛЬНОСТЬ","ar":"خصوصيتك"},
+    "Your cookie preferences":{"he":"העדפות העוגיות שלך","es":"Tus preferencias de cookies","fr":"Vos préférences de cookies","de":"Ihre Cookie-Einstellungen","pt":"As suas preferências de cookies","it":"Le tue preferenze sui cookie","ru":"Настройки файлов cookie","ar":"تفضيلات ملفات تعريف الارتباط"},
+    "TinyPillow stores your consent choice so we can respect your privacy settings. If you allow language preferences, Google Translate may set a cookie when you choose another language. This site file does not configure analytics or advertising cookies.":{"he":"TinyPillow שומרת את בחירת ההסכמה שלך כדי לכבד את הגדרות הפרטיות. אם תאשר/י העדפות שפה, Google Translate עשוי להגדיר עוגייה בעת בחירת שפה אחרת. קובץ האתר הזה אינו מגדיר עוגיות לניתוח נתונים או לפרסום.","es":"TinyPillow guarda tu elección de consentimiento para respetar tus preferencias de privacidad. Si permites las preferencias de idioma, Google Translate puede establecer una cookie al elegir otro idioma. Este archivo del sitio no configura cookies de análisis ni publicidad.","fr":"TinyPillow enregistre votre choix de consentement afin de respecter vos paramètres de confidentialité. Si vous autorisez les préférences linguistiques, Google Translate peut déposer un cookie lorsque vous choisissez une autre langue. Ce fichier du site ne configure aucun cookie d’analyse ni de publicité.","de":"TinyPillow speichert Ihre Einwilligungsentscheidung, um Ihre Datenschutzeinstellungen zu berücksichtigen. Wenn Sie Spracheinstellungen erlauben, kann Google Translate ein Cookie setzen, wenn Sie eine andere Sprache auswählen. Diese Website-Datei richtet keine Analyse- oder Werbe-Cookies ein.","pt":"A TinyPillow guarda a sua escolha de consentimento para respeitar as suas definições de privacidade. Se permitir as preferências de idioma, o Google Translate poderá definir um cookie quando escolher outro idioma. Este ficheiro do site não configura cookies de análise nem de publicidade.","it":"TinyPillow salva la tua scelta di consenso per rispettare le tue impostazioni sulla privacy. Se consenti le preferenze linguistiche, Google Translate può impostare un cookie quando scegli un'altra lingua. Questo file del sito non configura cookie di analisi o pubblicitari.","ru":"TinyPillow сохраняет ваш выбор согласия, чтобы соблюдать настройки конфиденциальности. Если вы разрешите языковые настройки, Google Translate может установить cookie при выборе другого языка. Этот файл сайта не настраивает аналитические или рекламные cookie.","ar":"تحفظ TinyPillow اختيارك للموافقة لاحترام إعدادات الخصوصية. إذا سمحت بتفضيلات اللغة، فقد يضع Google Translate ملف تعريف ارتباط عند اختيار لغة أخرى. لا يضبط ملف الموقع هذا ملفات تعريف ارتباط للتحليلات أو الإعلانات."},
+    "Accept all":{"he":"אישור הכול","es":"Aceptar todo","fr":"Tout accepter","de":"Alle akzeptieren","pt":"Aceitar tudo","it":"Accetta tutto","ru":"Принять все","ar":"قبول الكل"},
+    "Reject optional":{"he":"דחיית עוגיות לא חיוניות","es":"Rechazar las opcionales","fr":"Refuser les cookies facultatifs","de":"Optionale ablehnen","pt":"Rejeitar opcionais","it":"Rifiuta i facoltativi","ru":"Отклонить необязательные","ar":"رفض الاختيارية"},
+    "Manage preferences":{"he":"ניהול העדפות","es":"Gestionar preferencias","fr":"Gérer les préférences","de":"Einstellungen verwalten","pt":"Gerir preferências","it":"Gestisci preferenze","ru":"Настроить предпочтения","ar":"إدارة التفضيلات"},
+    "Essential storage":{"he":"אחסון חיוני","es":"Almacenamiento esencial","fr":"Stockage essentiel","de":"Unbedingt erforderlicher Speicher","pt":"Armazenamento essencial","it":"Archiviazione essenziale","ru":"Необходимое хранилище","ar":"التخزين الضروري"},
+    "Required for core site functions and to remember your consent choice.":{"he":"נדרש לפעילות הבסיסית של האתר ולשמירת בחירת הפרטיות שלך.","es":"Necesario para las funciones básicas del sitio y para recordar tu elección de consentimiento.","fr":"Nécessaire au fonctionnement essentiel du site et à la mémorisation de votre choix de consentement.","de":"Für grundlegende Website-Funktionen und zum Speichern Ihrer Einwilligungsentscheidung erforderlich.","pt":"Necessário para as funções essenciais do site e para guardar a sua escolha de consentimento.","it":"Necessario per le funzioni essenziali del sito e per memorizzare la scelta del consenso.","ru":"Необходимо для основных функций сайта и сохранения вашего решения о согласии.","ar":"ضروري لوظائف الموقع الأساسية ولحفظ اختيارك للموافقة."},
+    "Always on":{"he":"פעיל תמיד","es":"Siempre activo","fr":"Toujours actif","de":"Immer aktiv","pt":"Sempre ativo","it":"Sempre attivo","ru":"Всегда включено","ar":"نشط دائمًا"},
+    "Language preference":{"he":"העדפת שפה","es":"Preferencia de idioma","fr":"Préférence linguistique","de":"Spracheinstellung","pt":"Preferência de idioma","it":"Preferenza lingua","ru":"Языковые предпочтения","ar":"تفضيل اللغة"},
+    "Allows Google Translate to use its language-preference cookie when translating the site.":{"he":"מאפשר ל־Google Translate להשתמש בעוגיית העדפת השפה בעת תרגום האתר.","es":"Permite que Google Translate utilice su cookie de preferencia de idioma al traducir el sitio.","fr":"Autorise Google Translate à utiliser son cookie de préférence linguistique lors de la traduction du site.","de":"Erlaubt Google Translate, bei der Übersetzung der Website sein Cookie für Spracheinstellungen zu verwenden.","pt":"Permite que o Google Translate utilize o seu cookie de preferência de idioma ao traduzir o site.","it":"Consente a Google Translate di usare il cookie delle preferenze linguistiche durante la traduzione del sito.","ru":"Позволяет Google Translate использовать cookie языковых предпочтений при переводе сайта.","ar":"يسمح لـ Google Translate باستخدام ملف تعريف ارتباط تفضيل اللغة عند ترجمة الموقع."},
+    "Save preferences":{"he":"שמירת העדפות","es":"Guardar preferencias","fr":"Enregistrer les préférences","de":"Einstellungen speichern","pt":"Guardar preferências","it":"Salva preferenze","ru":"Сохранить настройки","ar":"حفظ التفضيلات"},
+    "Read our privacy information":{"he":"למידע נוסף על הפרטיות","es":"Consulta nuestra información de privacidad","fr":"Consulter nos informations sur la confidentialité","de":"Datenschutzhinweise lesen","pt":"Leia as nossas informações de privacidade","it":"Leggi le informazioni sulla privacy","ru":"Информация о конфиденциальности","ar":"اقرأ معلومات الخصوصية"},
+    "Cookie settings":{"he":"הגדרות עוגיות","es":"Configuración de cookies","fr":"Paramètres des cookies","de":"Cookie-Einstellungen","pt":"Definições de cookies","it":"Impostazioni cookie","ru":"Настройки cookie","ar":"إعدادات ملفات تعريف الارتباط"}
+  });
+
   const OURS = ["he", "es", "fr", "de", "pt", "it", "ru", "ar"];
   let ourCode = "", changed = [], marked = [], attrChanged = [], mo = null;
   function tr(s, code){
@@ -1509,14 +1553,14 @@ checkoutForm.addEventListener("submit", (event)=>{
   function doText(n){
     if(n.__o !== undefined) return;
     const el = n.parentElement;
-    if(!el || el.closest("script,style,#care-bg,#policy-bg,#language-menu,#google_translate_element")) return;
+    if(!el || el.closest("script,style,#language-menu,#google_translate_element")) return;
     const r = tr(n.nodeValue, ourCode); if(r === null) return;
     const m = /^(\s*)[\s\S]*?(\s*)$/.exec(n.nodeValue);
     n.__o = n.nodeValue; n.nodeValue = m[1] + r + m[2]; changed.push(n);
     if(!el.hasAttribute("translate")){ el.setAttribute("translate", "no"); marked.push(el); }   // Google leaves our wording alone
   }
   function doAttrs(e){
-    if(e.closest("#care-bg,#policy-bg,#language-menu")) return;
+    if(e.closest("#language-menu")) return;
     ["placeholder", "aria-label", "title"].forEach(a=>{
       const v = e.getAttribute(a); if(!v) return;
       const r = tr(v, ourCode); if(r && r !== v){ attrChanged.push([e, a, v]); e.setAttribute(a, r); }
@@ -1548,9 +1592,20 @@ checkoutForm.addEventListener("submit", (event)=>{
   }
   function applyLanguage(code){
     if(code === current) return;
+    if(OURS.indexOf(code) === -1){
+      let consent=null;
+      try{consent=JSON.parse(localStorage.getItem("tinypillow_cookie_consent_v1")||"null");}catch(e){}
+      if(!consent || !consent.language){
+        if(window.__tpShowCookieConsent) window.__tpShowCookieConsent();
+        return;
+      }
+    }
     revertOurs();
     current = code; render(); setDirection(code);
     if(OURS.indexOf(code) > -1) startOurs(code);
+    let cookieChoice=null;
+    try{cookieChoice=JSON.parse(localStorage.getItem("tinypillow_cookie_consent_v1")||"null");}catch(e){}
+    if(!cookieChoice || !cookieChoice.language) return;
     whenCombo(combo=>{
       if(code === "en"){
         combo.value = ""; combo.dispatchEvent(new Event("change"));
@@ -1581,6 +1636,7 @@ checkoutForm.addEventListener("submit", (event)=>{
     if(!e.target.closest(".language-control")){ menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
   });
 
+  let googleTranslateLoaded = false;
   window.googleTranslateElementInit = function(){
     new google.translate.TranslateElement({
       pageLanguage: "en",
@@ -1589,9 +1645,13 @@ checkoutForm.addEventListener("submit", (event)=>{
       layout: google.translate.TranslateElement.InlineLayout.SIMPLE
     }, "google_translate_element");
   };
-  const gt = document.createElement("script");
-  gt.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-  gt.async = true; document.head.appendChild(gt);
+  window.__tpLoadGoogleTranslate = function(){
+    if(googleTranslateLoaded) return;
+    googleTranslateLoaded = true;
+    const gt = document.createElement("script");
+    gt.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    gt.async = true; document.head.appendChild(gt);
+  };
 
   // Country: instant guess from the device, refined by IP location when it arrives
   render();
@@ -1607,5 +1667,74 @@ checkoutForm.addEventListener("submit", (event)=>{
 
 
 <div id="google_translate_element" aria-hidden="true"></div>
+
+<div id="tp-cookie-consent" class="tp-cookie-consent" role="dialog" aria-modal="true" aria-labelledby="tp-cookie-title" hidden>
+  <div class="tp-cookie-card">
+    <div class="tp-cookie-eyebrow">YOUR PRIVACY</div>
+    <h2 id="tp-cookie-title">Your cookie preferences</h2>
+    <p id="tp-cookie-copy">TinyPillow stores your consent choice so we can respect your privacy settings. If you allow language preferences, Google Translate may set a cookie when you choose another language. This site file does not configure analytics or advertising cookies.</p>
+    <div class="tp-cookie-actions">
+      <button type="button" id="tp-cookie-accept">Accept all</button>
+      <button type="button" id="tp-cookie-reject">Reject optional</button>
+      <button type="button" id="tp-cookie-manage">Manage preferences</button>
+    </div>
+    <div id="tp-cookie-settings" class="tp-cookie-settings" hidden>
+      <div class="tp-cookie-setting">
+        <div><strong>Essential storage</strong><small>Required for core site functions and to remember your consent choice.</small></div>
+        <span class="tp-cookie-always">Always on</span>
+      </div>
+      <label class="tp-cookie-setting">
+        <div><strong>Language preference</strong><small>Allows Google Translate to use its language-preference cookie when translating the site.</small></div>
+        <input type="checkbox" id="tp-cookie-language">
+      </label>
+      <button type="button" id="tp-cookie-save">Save preferences</button>
+    </div>
+    <a class="tp-cookie-privacy" href="#privacy">Read our privacy information</a>
+  </div>
+</div>
+<button type="button" id="tp-cookie-reopen" class="tp-cookie-reopen" hidden>Cookie settings</button>
+
+
+// ---------- Cookie and language-preference consent ----------
+(function(){
+  const KEY="tinypillow_cookie_consent_v1";
+  const banner=document.getElementById("tp-cookie-consent");
+  const reopen=document.getElementById("tp-cookie-reopen");
+  const manage=document.getElementById("tp-cookie-manage");
+  const settings=document.getElementById("tp-cookie-settings");
+  const languageToggle=document.getElementById("tp-cookie-language");
+  const accept=document.getElementById("tp-cookie-accept");
+  const reject=document.getElementById("tp-cookie-reject");
+  const save=document.getElementById("tp-cookie-save");
+  if(!banner) return;
+
+  function readChoice(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
+  function show(){banner.hidden=false;settings.hidden=true;reopen.hidden=true;}
+  window.__tpShowCookieConsent=show;
+  function hide(){banner.hidden=true;reopen.hidden=false;}
+  function loadTranslation(){
+    if(window.__tpLoadGoogleTranslate) window.__tpLoadGoogleTranslate();
+  }
+  function persist(allowLanguage){
+    const choice={necessary:true,language:!!allowLanguage,updatedAt:new Date().toISOString()};
+    try{localStorage.setItem(KEY,JSON.stringify(choice));}catch(e){}
+    hide();
+    if(choice.language) loadTranslation();
+  }
+  accept.addEventListener("click",()=>persist(true));
+  reject.addEventListener("click",()=>persist(false));
+  manage.addEventListener("click",()=>{
+    settings.hidden=!settings.hidden;
+    if(!settings.hidden){
+      const c=readChoice(); languageToggle.checked=!!(c&&c.language);
+    }
+  });
+  save.addEventListener("click",()=>persist(languageToggle.checked));
+  reopen.addEventListener("click",show);
+  const existing=readChoice();
+  if(existing){hide();if(existing.language)loadTranslation();}
+  else show();
+})();
+
 </body>
 </html>
