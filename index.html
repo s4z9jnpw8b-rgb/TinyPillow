@@ -1247,6 +1247,7 @@ checkoutForm.addEventListener("submit", (event)=>{
     bg.setAttribute("aria-hidden","false");
     document.body.classList.add("sheet-open");
     sheet.scrollTop = 0;
+    if(window.__tpTranslateDynamic) window.__tpTranslateDynamic(sheet);
     closeBtn.focus({preventScroll:true});
   }
   function closeCare(){
@@ -1370,6 +1371,7 @@ checkoutForm.addEventListener("submit", (event)=>{
     document.getElementById("policy-body").innerHTML = p.html;
     bg.classList.add("open"); bg.setAttribute("aria-hidden","false");
     bg.querySelector(".modal").scrollTop = 0;
+    if(window.__tpTranslateDynamic) window.__tpTranslateDynamic(bg.querySelector(".modal"));
   }
   function close(){
     bg.classList.remove("open"); bg.setAttribute("aria-hidden","true");
@@ -1589,6 +1591,16 @@ checkoutForm.addEventListener("submit", (event)=>{
     })));
     mo.observe(document.body, {childList:true, subtree:true});
   }
+  // Explicit translation hook for content inserted after the observer starts.
+  // This also covers text updated through textContent/innerHTML in bottom sheets.
+  window.__tpTranslateDynamic = function(root){
+    if(!OURS.includes(ourCode)) return;
+    translateTree(root || document.body);
+  };
+  document.addEventListener("DOMContentLoaded", ()=>{
+    const consent = document.getElementById("tp-cookie-consent");
+    if(consent) window.__tpTranslateDynamic(consent);
+  }, {once:true});
   function revertOurs(){
     if(mo){ mo.disconnect(); mo = null; }
     changed.forEach(n=>{ if(n.__o !== undefined){ n.nodeValue = n.__o; delete n.__o; } });
@@ -1748,6 +1760,8 @@ checkoutForm.addEventListener("submit", (event)=>{
   const existing=readChoice();
   if(existing){ hide(); if(existing.language && typeof window.__tpLoadGoogleTranslate==="function") window.__tpLoadGoogleTranslate(); }
   else show();
+  // Re-apply the active site language after the consent panel has been parsed.
+  if(window.__tpTranslateDynamic) window.__tpTranslateDynamic(banner);
 })();
 </script>
 
