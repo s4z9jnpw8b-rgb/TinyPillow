@@ -1726,5 +1726,23 @@ let ourCode = "", changed = [], marked = [], attrChanged = [], mo = null;
 })();
 </script>
 
+
+<!-- TinyPillow update manager -->
+<script id="tinypillow-sw-register">
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js", {
+      scope: "/",
+      updateViaCache: "none"
+    }).then(function (registration) {
+      return registration.update();
+    }).catch(function (error) {
+      console.warn("TinyPillow update check unavailable:", error);
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
