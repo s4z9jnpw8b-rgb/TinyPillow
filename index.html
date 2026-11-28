@@ -543,14 +543,14 @@
   .lang-rtl .fabric-grid,.lang-rtl .wood-row{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
 
 \n  #preview-img.preview-natural-scale{transform:scale(.88);transform-origin:center center;}\n
-  .tp-cookie-consent[hidden],.tp-cookie-reopen[hidden]{display:none!important;}
-  .tp-cookie-consent{pointer-events:auto;position:fixed;inset:0;z-index:10000;background:rgba(25,20,16,.48);display:flex;align-items:flex-end;justify-content:center;padding:18px;box-sizing:border-box;}
-  .tp-cookie-card{position:relative;z-index:1;pointer-events:auto;width:min(100%,650px);max-height:min(82dvh,720px);overflow:auto;background:var(--cream,#f4f0e6);color:var(--ink,#241d16);border:1px solid rgba(65,48,32,.12);border-radius:22px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,.22);font-family:inherit;}
+  .tp-cookie-consent[hidden],.tp-cookie-reopen[hidden],.tp-cookie-settings[hidden]{display:none!important;}
+  .tp-cookie-consent{pointer-events:auto!important;position:fixed;inset:0;z-index:2147483647;background:rgba(25,20,16,.48);display:flex;align-items:flex-end;justify-content:center;padding:18px;box-sizing:border-box;}
+  .tp-cookie-card{position:relative;z-index:2147483647;pointer-events:auto!important;width:min(100%,650px);max-height:min(82dvh,720px);overflow:auto;background:var(--cream,#f4f0e6);color:var(--ink,#241d16);border:1px solid rgba(65,48,32,.12);border-radius:22px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,.22);font-family:inherit;}
   .tp-cookie-eyebrow{font-size:.7rem;letter-spacing:.16em;font-weight:700;color:var(--ink-soft,#776b5d);margin-bottom:8px;}
   .tp-cookie-card h2{font-size:1.35rem;line-height:1.2;margin:0 0 10px;}
   .tp-cookie-card p{font-size:.92rem;line-height:1.6;margin:0 0 18px;color:var(--ink-soft,#62594f);}
   .tp-cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-  .tp-cookie-actions button,.tp-cookie-settings>button{min-height:46px;border:1px solid var(--ink,#241d16);border-radius:999px;padding:10px 14px;background:transparent;color:var(--ink,#241d16);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;}
+  .tp-cookie-actions button,.tp-cookie-settings>button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:46px;border:1px solid var(--ink,#241d16);border-radius:999px;padding:10px 14px;background:transparent;color:var(--ink,#241d16);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;}
   .tp-cookie-actions #tp-cookie-accept{background:var(--ink,#241d16);color:var(--cream,#f4f0e6);}
   .tp-cookie-actions #tp-cookie-manage{grid-column:1/-1;}
   .tp-cookie-settings{border-top:1px solid var(--line,#d8d0c3);margin-top:17px;padding-top:15px;}
@@ -1674,9 +1674,9 @@ checkoutForm.addEventListener("submit", (event)=>{
     <h2 id="tp-cookie-title">Your cookie preferences</h2>
     <p id="tp-cookie-copy">TinyPillow stores your consent choice so we can respect your privacy settings. If you allow language preferences, Google Translate may set a cookie when you choose another language. This site file does not configure analytics or advertising cookies.</p>
     <div class="tp-cookie-actions">
-      <button type="button" id="tp-cookie-accept">Accept all</button>
-      <button type="button" id="tp-cookie-reject">Reject optional</button>
-      <button type="button" id="tp-cookie-manage">Manage preferences</button>
+      <button type="button" id="tp-cookie-accept" data-tp-cookie-action="accept">Accept all</button>
+      <button type="button" id="tp-cookie-reject" data-tp-cookie-action="reject">Reject optional</button>
+      <button type="button" id="tp-cookie-manage" data-tp-cookie-action="manage">Manage preferences</button>
     </div>
     <div id="tp-cookie-settings" class="tp-cookie-settings" hidden>
       <div class="tp-cookie-setting">
@@ -1687,53 +1687,85 @@ checkoutForm.addEventListener("submit", (event)=>{
         <div><strong>Language preference</strong><small>Allows Google Translate to use its language-preference cookie when translating the site.</small></div>
         <input type="checkbox" id="tp-cookie-language">
       </label>
-      <button type="button" id="tp-cookie-save">Save preferences</button>
+      <button type="button" id="tp-cookie-save" data-tp-cookie-action="save">Save preferences</button>
     </div>
     <a class="tp-cookie-privacy" href="#privacy">Read our privacy information</a>
   </div>
 </div>
-<button type="button" id="tp-cookie-reopen" class="tp-cookie-reopen" hidden>Cookie settings</button>
+<button type="button" id="tp-cookie-reopen" class="tp-cookie-reopen" hidden data-tp-cookie-action="reopen">Cookie settings</button>
 
 
 <script>
-// ---------- Cookie and language-preference consent ----------
+// Cookie consent: delegated capture-phase handling for reliable mouse and touch input.
 (function(){
+  "use strict";
   const KEY="tinypillow_cookie_consent_v1";
   const banner=document.getElementById("tp-cookie-consent");
   const reopen=document.getElementById("tp-cookie-reopen");
-  const manage=document.getElementById("tp-cookie-manage");
   const settings=document.getElementById("tp-cookie-settings");
   const languageToggle=document.getElementById("tp-cookie-language");
-  const accept=document.getElementById("tp-cookie-accept");
-  const reject=document.getElementById("tp-cookie-reject");
-  const save=document.getElementById("tp-cookie-save");
-  if(!banner) return;
+  if(!banner || !reopen || !settings || !languageToggle) return;
 
-  function readChoice(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
-  function show(){banner.hidden=false;settings.hidden=true;reopen.hidden=true;}
-  window.__tpShowCookieConsent=show;
-  function hide(){banner.hidden=true;reopen.hidden=false;}
-  function loadTranslation(){
-    if(window.__tpLoadGoogleTranslate) window.__tpLoadGoogleTranslate();
+  function readChoice(){
+    try { return JSON.parse(window.localStorage.getItem(KEY)||"null"); }
+    catch(err){ return null; }
   }
-  function persist(allowLanguage){
+  function show(){
+    banner.hidden=false;
+    banner.style.display="flex";
+    settings.hidden=true;
+    reopen.hidden=true;
+    reopen.style.display="none";
+  }
+  function hide(){
+    banner.hidden=true;
+    banner.style.display="none";
+    reopen.hidden=false;
+    reopen.style.display="block";
+  }
+  function loadTranslation(){
+    if(typeof window.__tpLoadGoogleTranslate==="function") window.__tpLoadGoogleTranslate();
+  }
+  function saveChoice(allowLanguage){
     const choice={necessary:true,language:!!allowLanguage,updatedAt:new Date().toISOString()};
-    try{localStorage.setItem(KEY,JSON.stringify(choice));}catch(e){}
+    try { window.localStorage.setItem(KEY,JSON.stringify(choice)); } catch(err) {}
     hide();
     if(choice.language) loadTranslation();
   }
-  if(accept) accept.addEventListener("click",()=>persist(true));
-  if(reject) reject.addEventListener("click",()=>persist(false));
-  if(manage) manage.addEventListener("click",()=>{
-    settings.hidden=!settings.hidden;
-    if(!settings.hidden){
-      const c=readChoice(); languageToggle.checked=!!(c&&c.language);
+  window.__tpShowCookieConsent=show;
+  window.__tpCookieChoice=saveChoice;
+
+  // Capture phase ensures other site-level click handlers cannot swallow these actions.
+  document.addEventListener("click",function(event){
+    const target=event.target && event.target.closest ? event.target.closest("[data-tp-cookie-action]") : null;
+    if(!target) return;
+    const action=target.getAttribute("data-tp-cookie-action");
+    if(!action) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof event.stopImmediatePropagation==="function") event.stopImmediatePropagation();
+
+    if(action==="accept"){ saveChoice(true); return; }
+    if(action==="reject"){ saveChoice(false); return; }
+    if(action==="manage"){
+      settings.hidden=!settings.hidden;
+      if(!settings.hidden){
+        const choice=readChoice();
+        languageToggle.checked=!!(choice && choice.language);
+      }
+      return;
     }
-  });
-  if(save) save.addEventListener("click",()=>persist(!!(languageToggle && languageToggle.checked)));
-  if(reopen) reopen.addEventListener("click",show);
+    if(action==="save"){ saveChoice(languageToggle.checked); return; }
+    if(action==="reopen"){ show(); return; }
+  },true);
+
+  // Keep the consent panel open when interacting inside it; close only through explicit choices.
+  banner.addEventListener("click",function(event){
+    if(event.target===banner) event.preventDefault();
+  },true);
+
   const existing=readChoice();
-  if(existing){hide();if(existing.language)loadTranslation();}
+  if(existing){ hide(); if(existing.language) loadTranslation(); }
   else show();
 })();
 </script>
