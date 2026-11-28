@@ -1247,8 +1247,8 @@ checkoutForm.addEventListener("submit", (event)=>{
     bg.setAttribute("aria-hidden","false");
     document.body.classList.add("sheet-open");
     sheet.scrollTop = 0;
-    if(window.__tpTranslateDynamic) window.__tpTranslateDynamic(sheet);
     closeBtn.focus({preventScroll:true});
+    if(typeof window.__tpTranslateDynamic==="function") window.__tpTranslateDynamic(sheet);
   }
   function closeCare(){
     if(!bg.classList.contains("open")) return;
@@ -1371,7 +1371,7 @@ checkoutForm.addEventListener("submit", (event)=>{
     document.getElementById("policy-body").innerHTML = p.html;
     bg.classList.add("open"); bg.setAttribute("aria-hidden","false");
     bg.querySelector(".modal").scrollTop = 0;
-    if(window.__tpTranslateDynamic) window.__tpTranslateDynamic(bg.querySelector(".modal"));
+    if(typeof window.__tpTranslateDynamic==="function") window.__tpTranslateDynamic(bg.querySelector(".modal"));
   }
   function close(){
     bg.classList.remove("open"); bg.setAttribute("aria-hidden","true");
@@ -1466,11 +1466,6 @@ checkoutForm.addEventListener("submit", (event)=>{
   const offered = Array.from(new Set(Object.keys(COUNTRY).reduce((a,c)=>a.concat(COUNTRY[c]), []))).filter(c=>NAME[c]);
   let current = "en", ipCountry = "";
 
-  // English is the default for everyone: drop any saved translation cookie from an earlier visit
-  ["", "." + location.hostname].forEach(d=>{
-    try { document.cookie = "googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/" + (d ? ";domain=" + d : ""); } catch(e) {}
-  });
-
   function guessCountry(){
     try{ const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if(TZ[z]) return TZ[z]; }catch(e){}
     const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
@@ -1523,7 +1518,7 @@ checkoutForm.addEventListener("submit", (event)=>{
   Object.assign(DICT,{
     "YOUR PRIVACY":{"he":"הפרטיות שלך","es":"TU PRIVACIDAD","fr":"VOTRE CONFIDENTIALITÉ","de":"IHRE PRIVATSPHÄRE","pt":"SUA PRIVACIDADE","it":"LA TUA PRIVACY","ru":"ВАША КОНФИДЕНЦИАЛЬНОСТЬ","ar":"خصوصيتك"},
     "Your cookie preferences":{"he":"העדפות העוגיות שלך","es":"Tus preferencias de cookies","fr":"Vos préférences de cookies","de":"Ihre Cookie-Einstellungen","pt":"As suas preferências de cookies","it":"Le tue preferenze sui cookie","ru":"Настройки файлов cookie","ar":"تفضيلات ملفات تعريف الارتباط"},
-    "TinyPillow stores your consent choice so we can respect your privacy settings. If you allow language preferences, Google Translate may set a cookie when you choose another language. This site file does not configure analytics or advertising cookies.":{"he":"TinyPillow שומרת את בחירת ההסכמה שלך כדי לכבד את הגדרות הפרטיות. אם תאשר/י העדפות שפה, Google Translate עשוי להגדיר עוגייה בעת בחירת שפה אחרת. קובץ האתר הזה אינו מגדיר עוגיות לניתוח נתונים או לפרסום.","es":"TinyPillow guarda tu elección de consentimiento para respetar tus preferencias de privacidad. Si permites las preferencias de idioma, Google Translate puede establecer una cookie al elegir otro idioma. Este archivo del sitio no configura cookies de análisis ni publicidad.","fr":"TinyPillow enregistre votre choix de consentement afin de respecter vos paramètres de confidentialité. Si vous autorisez les préférences linguistiques, Google Translate peut déposer un cookie lorsque vous choisissez une autre langue. Ce fichier du site ne configure aucun cookie d’analyse ni de publicité.","de":"TinyPillow speichert Ihre Einwilligungsentscheidung, um Ihre Datenschutzeinstellungen zu berücksichtigen. Wenn Sie Spracheinstellungen erlauben, kann Google Translate ein Cookie setzen, wenn Sie eine andere Sprache auswählen. Diese Website-Datei richtet keine Analyse- oder Werbe-Cookies ein.","pt":"A TinyPillow guarda a sua escolha de consentimento para respeitar as suas definições de privacidade. Se permitir as preferências de idioma, o Google Translate poderá definir um cookie quando escolher outro idioma. Este ficheiro do site não configura cookies de análise nem de publicidade.","it":"TinyPillow salva la tua scelta di consenso per rispettare le tue impostazioni sulla privacy. Se consenti le preferenze linguistiche, Google Translate può impostare un cookie quando scegli un'altra lingua. Questo file del sito non configura cookie di analisi o pubblicitari.","ru":"TinyPillow сохраняет ваш выбор согласия, чтобы соблюдать настройки конфиденциальности. Если вы разрешите языковые настройки, Google Translate может установить cookie при выборе другого языка. Этот файл сайта не настраивает аналитические или рекламные cookie.","ar":"تحفظ TinyPillow اختيارك للموافقة لاحترام إعدادات الخصوصية. إذا سمحت بتفضيلات اللغة، فقد يضع Google Translate ملف تعريف ارتباط عند اختيار لغة أخرى. لا يضبط ملف الموقع هذا ملفات تعريف ارتباط للتحليلات أو الإعلانات."},
+    "TinyPillow stores your consent choice so we can respect your privacy settings. This site file does not configure analytics or advertising cookies.":{"he":"TinyPillow שומרת את בחירת ההסכמה שלך כדי לכבד את הגדרות הפרטיות. אם תאשר/י העדפות שפה, Google Translate עשוי להגדיר עוגייה בעת בחירת שפה אחרת. קובץ האתר הזה אינו מגדיר עוגיות לניתוח נתונים או לפרסום.","es":"TinyPillow guarda tu elección de consentimiento para respetar tus preferencias de privacidad. Si permites las preferencias de idioma, Google Translate puede establecer una cookie al elegir otro idioma. Este archivo del sitio no configura cookies de análisis ni publicidad.","fr":"TinyPillow enregistre votre choix de consentement afin de respecter vos paramètres de confidentialité. Si vous autorisez les préférences linguistiques, Google Translate peut déposer un cookie lorsque vous choisissez une autre langue. Ce fichier du site ne configure aucun cookie d’analyse ni de publicité.","de":"TinyPillow speichert Ihre Einwilligungsentscheidung, um Ihre Datenschutzeinstellungen zu berücksichtigen. Wenn Sie Spracheinstellungen erlauben, kann Google Translate ein Cookie setzen, wenn Sie eine andere Sprache auswählen. Diese Website-Datei richtet keine Analyse- oder Werbe-Cookies ein.","pt":"A TinyPillow guarda a sua escolha de consentimento para respeitar as suas definições de privacidade. Se permitir as preferências de idioma, o Google Translate poderá definir um cookie quando escolher outro idioma. Este ficheiro do site não configura cookies de análise nem de publicidade.","it":"TinyPillow salva la tua scelta di consenso per rispettare le tue impostazioni sulla privacy. Se consenti le preferenze linguistiche, Google Translate può impostare un cookie quando scegli un'altra lingua. Questo file del sito non configura cookie di analisi o pubblicitari.","ru":"TinyPillow сохраняет ваш выбор согласия, чтобы соблюдать настройки конфиденциальности. Если вы разрешите языковые настройки, Google Translate может установить cookie при выборе другого языка. Этот файл сайта не настраивает аналитические или рекламные cookie.","ar":"تحفظ TinyPillow اختيارك للموافقة لاحترام إعدادات الخصوصية. إذا سمحت بتفضيلات اللغة، فقد يضع Google Translate ملف تعريف ارتباط عند اختيار لغة أخرى. لا يضبط ملف الموقع هذا ملفات تعريف ارتباط للتحليلات أو الإعلانات."},
     "Accept all":{"he":"אישור הכול","es":"Aceptar todo","fr":"Tout accepter","de":"Alle akzeptieren","pt":"Aceitar tudo","it":"Accetta tutto","ru":"Принять все","ar":"قبول الكل"},
     "Reject optional":{"he":"דחיית עוגיות לא חיוניות","es":"Rechazar las opcionales","fr":"Refuser les cookies facultatifs","de":"Optionale ablehnen","pt":"Rejeitar opcionais","it":"Rifiuta i facoltativi","ru":"Отклонить необязательные","ar":"رفض الاختيارية"},
     "Manage preferences":{"he":"ניהול העדפות","es":"Gestionar preferencias","fr":"Gérer les préférences","de":"Einstellungen verwalten","pt":"Gerir preferências","it":"Gestisci preferenze","ru":"Настроить предпочтения","ar":"إدارة التفضيلات"},
@@ -1531,7 +1526,7 @@ checkoutForm.addEventListener("submit", (event)=>{
     "Required for core site functions and to remember your consent choice.":{"he":"נדרש לפעילות הבסיסית של האתר ולשמירת בחירת הפרטיות שלך.","es":"Necesario para las funciones básicas del sitio y para recordar tu elección de consentimiento.","fr":"Nécessaire au fonctionnement essentiel du site et à la mémorisation de votre choix de consentement.","de":"Für grundlegende Website-Funktionen und zum Speichern Ihrer Einwilligungsentscheidung erforderlich.","pt":"Necessário para as funções essenciais do site e para guardar a sua escolha de consentimento.","it":"Necessario per le funzioni essenziali del sito e per memorizzare la scelta del consenso.","ru":"Необходимо для основных функций сайта и сохранения вашего решения о согласии.","ar":"ضروري لوظائف الموقع الأساسية ولحفظ اختيارك للموافقة."},
     "Always on":{"he":"פעיל תמיד","es":"Siempre activo","fr":"Toujours actif","de":"Immer aktiv","pt":"Sempre ativo","it":"Sempre attivo","ru":"Всегда включено","ar":"نشط دائمًا"},
     "Language preference":{"he":"העדפת שפה","es":"Preferencia de idioma","fr":"Préférence linguistique","de":"Spracheinstellung","pt":"Preferência de idioma","it":"Preferenza lingua","ru":"Языковые предпочтения","ar":"تفضيل اللغة"},
-    "Allows Google Translate to use its language-preference cookie when translating the site.":{"he":"מאפשר ל־Google Translate להשתמש בעוגיית העדפת השפה בעת תרגום האתר.","es":"Permite que Google Translate utilice su cookie de preferencia de idioma al traducir el sitio.","fr":"Autorise Google Translate à utiliser son cookie de préférence linguistique lors de la traduction du site.","de":"Erlaubt Google Translate, bei der Übersetzung der Website sein Cookie für Spracheinstellungen zu verwenden.","pt":"Permite que o Google Translate utilize o seu cookie de preferência de idioma ao traduzir o site.","it":"Consente a Google Translate di usare il cookie delle preferenze linguistiche durante la traduzione del sito.","ru":"Позволяет Google Translate использовать cookie языковых предпочтений при переводе сайта.","ar":"يسمح لـ Google Translate باستخدام ملف تعريف ارتباط تفضيل اللغة عند ترجمة الموقع."},
+    "Allows your language preference to be saved on this device.":{"he":"מאפשר ל־Google Translate להשתמש בעוגיית העדפת השפה בעת תרגום האתר.","es":"Permite que Google Translate utilice su cookie de preferencia de idioma al traducir el sitio.","fr":"Autorise Google Translate à utiliser son cookie de préférence linguistique lors de la traduction du site.","de":"Erlaubt Google Translate, bei der Übersetzung der Website sein Cookie für Spracheinstellungen zu verwenden.","pt":"Permite que o Google Translate utilize o seu cookie de preferência de idioma ao traduzir o site.","it":"Consente a Google Translate di usare il cookie delle preferenze linguistiche durante la traduzione del sito.","ru":"Позволяет Google Translate использовать cookie языковых предпочтений при переводе сайта.","ar":"يسمح لـ Google Translate باستخدام ملف تعريف ارتباط تفضيل اللغة عند ترجمة الموقع."},
     "Save preferences":{"he":"שמירת העדפות","es":"Guardar preferencias","fr":"Enregistrer les préférences","de":"Einstellungen speichern","pt":"Guardar preferências","it":"Salva preferenze","ru":"Сохранить настройки","ar":"حفظ التفضيلات"},
     "Read our privacy information":{"he":"למידע נוסף על הפרטיות","es":"Consulta nuestra información de privacidad","fr":"Consulter nos informations sur la confidentialité","de":"Datenschutzhinweise lesen","pt":"Leia as nossas informações de privacidade","it":"Leggi le informazioni sulla privacy","ru":"Информация о конфиденциальности","ar":"اقرأ معلومات الخصوصية"},
     "Cookie settings":{"he":"הגדרות עוגיות","es":"Configuración de cookies","fr":"Paramètres des cookies","de":"Cookie-Einstellungen","pt":"Definições de cookies","it":"Impostazioni cookie","ru":"Настройки cookie","ar":"إعدادات ملفات تعريف الارتباط"}
@@ -1543,154 +1538,122 @@ checkoutForm.addEventListener("submit", (event)=>{
 
   Object.assign(DICT, {"Email ":{"he":"אימייל אל ","es":"Correo electrónico: ","fr":"E-mail : ","de":"E-Mail an ","pt":"E-mail para ","it":"E-mail a ","ru":"Напишите на ","ar":"راسلنا عبر البريد الإلكتروني "}," with your order details to start a return.":{"he":" עם פרטי ההזמנה כדי להתחיל בהחזרה.","es":" con los datos de tu pedido para iniciar la devolución.","fr":" avec les détails de votre commande pour commencer le retour.","de":" mit Ihren Bestelldaten, um eine Rückgabe einzuleiten.","pt":" com os dados da encomenda para iniciar a devolução.","it":" con i dettagli dell’ordine per avviare il reso.","ru":" с данными заказа, чтобы оформить возврат.","ar":" مع تفاصيل طلبك لبدء الإرجاع."},"Write to ":{"he":"כתבו אל ","es":"Escribe a ","fr":"Écrivez à ","de":"Schreiben Sie an ","pt":"Escreva para ","it":"Scrivi a ","ru":"Напишите на ","ar":"اكتب إلى "}," and we will be happy to help.":{"he":" ונשמח לעזור.","es":" y estaremos encantados de ayudarte.","fr":" et nous serons ravis de vous aider.","de":" und wir helfen Ihnen gerne.","pt":" e teremos todo o gosto em ajudar.","it":" e saremo felici di aiutarti.","ru":" и мы будем рады помочь.","ar":" وسيسعدنا تقديم المساعدة."}," to ask for a copy of your information or to have it deleted.":{"he":" כדי לבקש עותק של המידע שלכם או את מחיקתו.","es":" para solicitar una copia de tus datos o pedir que los eliminemos.","fr":" pour demander une copie de vos informations ou leur suppression.","de":" um eine Kopie Ihrer Daten oder deren Löschung anzufordern.","pt":" para pedir uma cópia dos seus dados ou a sua eliminação.","it":" per richiedere una copia dei tuoi dati o la loro cancellazione.","ru":" чтобы запросить копию ваших данных или их удаление.","ar":" لطلب نسخة من معلوماتك أو حذفها."},"email and we will fix it or help you place your order directly.":{"he":" באימייל ונפעל לתקן אותו או לסייע לכם לבצע הזמנה ישירות.","es":" y lo solucionaremos o te ayudaremos a realizar el pedido directamente.","fr":" et nous le corrigerons ou vous aiderons à passer votre commande directement.","de":" und wir beheben es oder helfen Ihnen, Ihre Bestellung direkt aufzugeben.","pt":" e iremos resolvê-la ou ajudá-lo a fazer a encomenda diretamente.","it":" e lo risolveremo o ti aiuteremo a effettuare direttamente l’ordine.","ru":" и мы исправим его или поможем оформить заказ напрямую.","ar":" وسنعمل على إصلاحه أو مساعدتك في تقديم طلبك مباشرة."}});
 
+  Object.assign(DICT, {
+    "Size":{"he":"מידות","es":"Tamaño","fr":"Dimensions","de":"Größe","pt":"Tamanho","it":"Dimensioni","ru":"Размер","ar":"الحجم"},
+    "Packaged size":{"he":"מידות האריזה","es":"Tamaño del paquete","fr":"Dimensions de l’emballage","de":"Verpackungsgröße","pt":"Dimensões da embalagem","it":"Dimensioni della confezione","ru":"Размер упаковки","ar":"حجم العبوة"},
+    "Materials":{"he":"חומרים","es":"Materiales","fr":"Matériaux","de":"Materialien","pt":"Materiais","it":"Materiali","ru":"Материалы","ar":"المواد"},
+    "Fabric, foam and birch plywood":{"he":"בד, ספוג ולביד עץ ליבנה","es":"Tela, espuma y contrachapado de abedul","fr":"Tissu, mousse et contreplaqué de bouleau","de":"Stoff, Schaumstoff und Birkensperrholz","pt":"Tecido, espuma e contraplacado de bétula","it":"Tessuto, schiuma e compensato di betulla","ru":"Ткань, поролон и берёзовая фанера","ar":"قماش وإسفنج وخشب رقائقي من البتولا"},
+    "We want TinyPillow to be easy to use for everyone.":{"he":"אנחנו רוצים שהשימוש ב‑TinyPillow יהיה פשוט ונוח לכולם.","es":"Queremos que TinyPillow sea fácil de usar para todo el mundo.","fr":"Nous voulons que TinyPillow soit facile à utiliser pour tout le monde.","de":"Wir möchten, dass TinyPillow für alle einfach zu benutzen ist.","pt":"Queremos que a TinyPillow seja fácil de utilizar por todos.","it":"Vogliamo che TinyPillow sia facile da usare per tutti.","ru":"Мы хотим, чтобы пользоваться TinyPillow было легко каждому.","ar":"نريد أن يكون استخدام TinyPillow سهلاً للجميع."},
+    "What we do":{"he":"מה אנחנו עושים","es":"Lo que hacemos","fr":"Nos engagements","de":"Was wir tun","pt":"O que fazemos","it":"Cosa facciamo","ru":"Что мы делаем","ar":"ما نقوم به"},
+    "Product options can be selected with a keyboard.":{"he":"אפשר לבחור באפשרויות המוצר באמצעות המקלדת.","es":"Las opciones del producto se pueden seleccionar con el teclado.","fr":"Les options du produit peuvent être sélectionnées au clavier.","de":"Produktoptionen können mit der Tastatur ausgewählt werden.","pt":"As opções do produto podem ser selecionadas com o teclado.","it":"Le opzioni del prodotto possono essere selezionate con la tastiera.","ru":"Параметры товара можно выбирать с помощью клавиатуры.","ar":"يمكن اختيار خيارات المنتج باستخدام لوحة المفاتيح."},
+    "Images have descriptive text, and the page adapts to different screen sizes.":{"he":"לתמונות יש תיאורים מילוליים, והעמוד מותאם לגדלי מסך שונים.","es":"Las imágenes incluyen descripciones y la página se adapta a distintos tamaños de pantalla.","fr":"Les images comportent des descriptions et la page s’adapte aux différentes tailles d’écran.","de":"Bilder haben beschreibende Texte und die Seite passt sich verschiedenen Bildschirmgrößen an.","pt":"As imagens têm descrições e a página adapta-se a diferentes tamanhos de ecrã.","it":"Le immagini hanno testi descrittivi e la pagina si adatta a diverse dimensioni dello schermo.","ru":"У изображений есть описания, а страница адаптируется к разным размерам экрана.","ar":"تحتوي الصور على أوصاف نصية، وتتكيف الصفحة مع أحجام الشاشات المختلفة."},
+    "Need help?":{"he":"צריכים עזרה?","es":"¿Necesitas ayuda?","fr":"Besoin d’aide ?","de":"Benötigen Sie Hilfe?","pt":"Precisa de ajuda?","it":"Serve aiuto?","ru":"Нужна помощь?","ar":"هل تحتاج إلى مساعدة؟"},
+    "If you find a barrier, email":{"he":"אם נתקלתם בקושי, שלחו לנו דוא״ל לכתובת","es":"Si encuentras alguna barrera, escríbenos a","fr":"Si vous rencontrez un obstacle, écrivez-nous à","de":"Wenn Sie auf ein Hindernis stoßen, schreiben Sie uns an","pt":"Se encontrar alguma dificuldade, envie-nos um e-mail para","it":"Se riscontri un problema di accessibilità, scrivici a","ru":"Если вы столкнулись с препятствием, напишите нам на","ar":"إذا واجهت عائقًا، راسلنا عبر البريد الإلكتروني على"},
+    "and we will fix it or help you place your order directly.":{"he":"ונדאג לתקן אותו או לעזור לכם לבצע הזמנה ישירות.","es":"y solucionaremos el problema o te ayudaremos a realizar el pedido directamente.","fr":"et nous corrigerons le problème ou vous aiderons à passer commande directement.","de":"und wir beheben das Problem oder helfen Ihnen, Ihre Bestellung direkt aufzugeben.","pt":"e resolveremos o problema ou ajudaremos a fazer a encomenda diretamente.","it":"e risolveremo il problema o ti aiuteremo a effettuare direttamente l’ordine.","ru":"и мы устраним проблему или поможем оформить заказ напрямую.","ar":"وسنعمل على حل المشكلة أو مساعدتك في تقديم طلبك مباشرة."},
+    "YOUR PRIVACY":{"he":"הפרטיות שלך","es":"TU PRIVACIDAD","fr":"VOTRE CONFIDENTIALITÉ","de":"IHRE PRIVATSPHÄRE","pt":"A SUA PRIVACIDADE","it":"LA TUA PRIVACY","ru":"ВАША КОНФИДЕНЦИАЛЬНОСТЬ","ar":"خصوصيتك"},
+    "Your cookie preferences":{"he":"העדפות העוגיות שלך","es":"Tus preferencias de cookies","fr":"Vos préférences en matière de cookies","de":"Ihre Cookie-Einstellungen","pt":"As suas preferências de cookies","it":"Le tue preferenze sui cookie","ru":"Ваши настройки файлов cookie","ar":"تفضيلات ملفات تعريف الارتباط"},
+    "TinyPillow stores your consent choice so we can respect your privacy settings. This site file does not configure analytics or advertising cookies.":{"he":"TinyPillow שומרת את בחירת ההסכמה שלך כדי לכבד את הגדרות הפרטיות שלך. קובץ האתר הזה אינו מגדיר עוגיות לניתוח נתונים או לפרסום.","es":"TinyPillow guarda tu elección de consentimiento para respetar tu privacidad. Este archivo del sitio no configura cookies de análisis ni de publicidad.","fr":"TinyPillow enregistre votre choix de consentement afin de respecter vos paramètres de confidentialité. Ce fichier du site ne configure aucun cookie d’analyse ni de publicité.","de":"TinyPillow speichert Ihre Einwilligungsentscheidung, um Ihre Datenschutzeinstellungen zu beachten. Diese Website-Datei richtet keine Analyse- oder Werbe-Cookies ein.","pt":"A TinyPillow guarda a sua escolha de consentimento para respeitar as suas definições de privacidade. Este ficheiro do site não configura cookies de análise ou publicidade.","it":"TinyPillow salva la tua scelta di consenso per rispettare le tue impostazioni sulla privacy. Questo file del sito non configura cookie di analisi o pubblicità.","ru":"TinyPillow сохраняет ваш выбор согласия, чтобы соблюдать настройки конфиденциальности. Этот файл сайта не устанавливает аналитические или рекламные cookie.","ar":"تحفظ TinyPillow اختيار الموافقة الخاص بك لاحترام إعدادات الخصوصية. لا يقوم ملف الموقع هذا بإعداد ملفات تعريف ارتباط للتحليلات أو الإعلانات."},
+    "Accept all":{"he":"אישור הכול","es":"Aceptar todo","fr":"Tout accepter","de":"Alle akzeptieren","pt":"Aceitar tudo","it":"Accetta tutto","ru":"Принять все","ar":"قبول الكل"},
+    "Reject optional":{"he":"דחיית אפשרויות","es":"Rechazar opcionales","fr":"Refuser les options","de":"Optionale ablehnen","pt":"Rejeitar opcionais","it":"Rifiuta facoltativi","ru":"Отклонить необязательные","ar":"رفض الاختيارية"},
+    "Manage preferences":{"he":"ניהול העדפות","es":"Administrar preferencias","fr":"Gérer les préférences","de":"Einstellungen verwalten","pt":"Gerir preferências","it":"Gestisci preferenze","ru":"Настроить параметры","ar":"إدارة التفضيلات"},
+    "Essential storage":{"he":"אחסון חיוני","es":"Almacenamiento esencial","fr":"Stockage essentiel","de":"Unbedingt erforderlicher Speicher","pt":"Armazenamento essencial","it":"Archiviazione essenziale","ru":"Обязательное хранение","ar":"التخزين الأساسي"},
+    "Required for core site functions and to remember your consent choice.":{"he":"נדרש להפעלת האתר ולשמירת בחירת ההסכמה שלך.","es":"Necesario para las funciones básicas del sitio y para recordar tu consentimiento.","fr":"Nécessaire au fonctionnement du site et à la mémorisation de votre choix de consentement.","de":"Für grundlegende Website-Funktionen und zum Speichern Ihrer Einwilligung erforderlich.","pt":"Necessário para as funções essenciais do site e para guardar a sua escolha de consentimento.","it":"Necessario per le funzioni essenziali del sito e per ricordare la tua scelta di consenso.","ru":"Необходимо для основных функций сайта и сохранения вашего выбора.","ar":"مطلوب للوظائف الأساسية للموقع ولتذكّر اختيار الموافقة."},
+    "Always on":{"he":"פעיל תמיד","es":"Siempre activo","fr":"Toujours activé","de":"Immer aktiv","pt":"Sempre ativo","it":"Sempre attivo","ru":"Всегда включено","ar":"مفعّل دائمًا"},
+    "Language preference":{"he":"העדפת שפה","es":"Preferencia de idioma","fr":"Préférence linguistique","de":"Spracheinstellung","pt":"Preferência de idioma","it":"Preferenza lingua","ru":"Языковые предпочтения","ar":"تفضيل اللغة"},
+    "Allows language preferences to be saved on this device.":{"he":"מאפשר לשמור את העדפת השפה במכשיר הזה.","es":"Permite guardar las preferencias de idioma en este dispositivo.","fr":"Permet d’enregistrer la préférence linguistique sur cet appareil.","de":"Ermöglicht das Speichern der Spracheinstellung auf diesem Gerät.","pt":"Permite guardar a preferência de idioma neste dispositivo.","it":"Consente di salvare la preferenza linguistica su questo dispositivo.","ru":"Позволяет сохранить языковые предпочтения на этом устройстве.","ar":"يسمح بحفظ تفضيل اللغة على هذا الجهاز."},
+    "Save preferences":{"he":"שמירת העדפות","es":"Guardar preferencias","fr":"Enregistrer les préférences","de":"Einstellungen speichern","pt":"Guardar preferências","it":"Salva preferenze","ru":"Сохранить настройки","ar":"حفظ التفضيلات"},
+    "Read our privacy information":{"he":"לקריאת מידע הפרטיות","es":"Leer nuestra información de privacidad","fr":"Lire nos informations sur la confidentialité","de":"Datenschutzhinweise lesen","pt":"Ler as nossas informações de privacidade","it":"Leggi le informazioni sulla privacy","ru":"Прочитать информацию о конфиденциальности","ar":"اقرأ معلومات الخصوصية"}
+  });
+
   const OURS = ["he", "es", "fr", "de", "pt", "it", "ru", "ar"];
+  const coreLanguages = ["en","he","es","fr","de","pt","it","ru","ar"];
   let ourCode = "", changed = [], marked = [], attrChanged = [], mo = null;
   function tr(s, code){
     const t = s.trim(); if(!t) return null;
     const d = DICT[t]; if(d && d[code]) return d[code];
     const seps = [" · ", " — ", " + "];
-    for(let i = 0; i < seps.length; i++){
-      if(t.indexOf(seps[i]) > -1){
-        let any = false;
-        const out = t.split(seps[i]).map(p=>{ const r = tr(p, code); if(r){ any = true; return r; } return p; });
-        if(any) return out.join(seps[i]);
-      }
+    for(let i=0;i<seps.length;i++) if(t.includes(seps[i])){
+      let any=false; const out=t.split(seps[i]).map(part=>{const r=tr(part,code);if(r){any=true;return r;}return part;});
+      if(any) return out.join(seps[i]);
     }
     return null;
   }
   function doText(n){
-    if(n.__o !== undefined) return;
-    const el = n.parentElement;
+    if(n.__tpOriginal !== undefined) return;
+    const el=n.parentElement;
     if(!el || el.closest("script,style,#language-menu,#google_translate_element")) return;
-    const r = tr(n.nodeValue, ourCode); if(r === null) return;
-    const m = /^(\s*)[\s\S]*?(\s*)$/.exec(n.nodeValue);
-    n.__o = n.nodeValue; n.nodeValue = m[1] + r + m[2]; changed.push(n);
-    if(!el.hasAttribute("translate")){ el.setAttribute("translate", "no"); marked.push(el); }   // Google leaves our wording alone
+    const r=tr(n.nodeValue,ourCode); if(r===null) return;
+    const m=/^(\s*)[\s\S]*?(\s*)$/.exec(n.nodeValue);
+    n.__tpOriginal=n.nodeValue; n.nodeValue=m[1]+r+m[2]; changed.push(n);
+    if(!el.hasAttribute("translate")){el.setAttribute("translate","no");marked.push(el);}
   }
   function doAttrs(e){
     if(e.closest("#language-menu")) return;
-    ["placeholder", "aria-label", "title"].forEach(a=>{
-      const v = e.getAttribute(a); if(!v) return;
-      const r = tr(v, ourCode); if(r && r !== v){ attrChanged.push([e, a, v]); e.setAttribute(a, r); }
-    });
+    ["placeholder","aria-label","title"].forEach(a=>{const v=e.getAttribute(a);if(!v)return;const r=tr(v,ourCode);if(r&&r!==v){attrChanged.push([e,a,v]);e.setAttribute(a,r);}});
   }
   function translateTree(root){
-    if(root.nodeType === 3){ doText(root); return; }
-    if(root.nodeType !== 1) return;
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    if(!root)return;
+    if(root.nodeType===3){doText(root);return;}
+    if(root.nodeType!==1)return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
     while(w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(doText);
-    if(root.matches && root.matches("[placeholder],[aria-label],[title]")) doAttrs(root);
+    if(root.matches&&root.matches("[placeholder],[aria-label],[title]"))doAttrs(root);
     root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(doAttrs);
   }
-  function startOurs(code){
-    ourCode = code; translateTree(document.body);
-    mo = new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{
-      if(n.nodeType === 1 && n.closest && n.closest("#language-menu,#google_translate_element")) return;
-      translateTree(n);
-    })));
-    mo.observe(document.body, {childList:true, subtree:true});
-  }
-  // Explicit translation hook for content inserted after the observer starts.
-  // This also covers text updated through textContent/innerHTML in bottom sheets.
-  window.__tpTranslateDynamic = function(root){
-    if(!OURS.includes(ourCode)) return;
-    translateTree(root || document.body);
-  };
-  document.addEventListener("DOMContentLoaded", ()=>{
-    const consent = document.getElementById("tp-cookie-consent");
-    if(consent) window.__tpTranslateDynamic(consent);
-  }, {once:true});
+  function stopObserver(){if(mo){mo.disconnect();mo=null;}}
   function revertOurs(){
-    if(mo){ mo.disconnect(); mo = null; }
-    changed.forEach(n=>{ if(n.__o !== undefined){ n.nodeValue = n.__o; delete n.__o; } });
+    stopObserver();
+    changed.forEach(n=>{if(n.__tpOriginal!==undefined){n.nodeValue=n.__tpOriginal;delete n.__tpOriginal;}});
     marked.forEach(el=>el.removeAttribute("translate"));
-    attrChanged.forEach(x=>x[0].setAttribute(x[1], x[2]));
-    changed = []; marked = []; attrChanged = []; ourCode = "";
+    attrChanged.forEach(x=>x[0].setAttribute(x[1],x[2]));
+    changed=[];marked=[];attrChanged=[];ourCode="";
+  }
+  function startOurs(code){
+    ourCode=code;translateTree(document.body);
+    mo=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>translateTree(n))));
+    mo.observe(document.body,{childList:true,subtree:true});
+  }
+  function render(){
+    menu.innerHTML="";
+    const title=document.createElement("div");title.className="language-menu-title";title.textContent="Choose language";menu.appendChild(title);
+    const list=document.createElement("div");list.className="language-menu-list";
+    const labels={en:"English",he:"עברית",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",it:"Italiano",ru:"Русский",ar:"العربية"};
+    coreLanguages.filter(c=>c!=="he"&&c!=="ar").concat(["he","ar"]).forEach(code=>{
+      const b=document.createElement("button");b.type="button";b.className="language-choice notranslate";b.setAttribute("translate","no");b.dataset.lang=code;b.lang=code;b.textContent=labels[code];b.setAttribute("aria-pressed",String(code===current));list.appendChild(b);
+    });
+    menu.appendChild(list);
+  }
+  function setDirection(code){
+    const rtl=["ar","he"].includes(code);document.documentElement.lang=code;document.documentElement.dir=rtl?"rtl":"ltr";
+    document.body.classList.toggle("lang-rtl",rtl);menu.style.direction=rtl?"rtl":"ltr";
+    document.querySelector(".header-inner")?.style.setProperty("direction","ltr","important");
+    document.querySelector(".header-icons")?.style.setProperty("direction","ltr","important");
   }
   function applyLanguage(code){
-    if(code === current) return;
-    if(OURS.indexOf(code) === -1){
-      let consent=null;
-      try{consent=JSON.parse(localStorage.getItem("tinypillow_cookie_consent_v2")||"null");}catch(e){}
-      if(!consent || !consent.language){
-        if(window.__tpShowCookieConsent) window.__tpShowCookieConsent();
-        return;
-      }
-    }
-    revertOurs();
-    current = code; render(); setDirection(code);
-    if(OURS.indexOf(code) > -1) startOurs(code);
-    let cookieChoice=null;
-    try{cookieChoice=JSON.parse(localStorage.getItem("tinypillow_cookie_consent_v2")||"null");}catch(e){}
-    if(!cookieChoice || !cookieChoice.language) return;
-    whenCombo(combo=>{
-      if(code === "en"){
-        combo.value = ""; combo.dispatchEvent(new Event("change"));
-        setTimeout(()=>{
-          if(/translated-(ltr|rtl)/.test(document.documentElement.className)){
-            document.cookie = "googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"; location.reload();
-          }
-        }, 800);
-        return;
-      }
-      const opt = Array.prototype.find.call(combo.options, o=>o.value === code || o.value === ALIAS[code]);
-      if(!opt) return;
-      combo.value = opt.value; combo.dispatchEvent(new Event("change"));   // Google translates the rest (care & policy sheets)
-    });
+    if(!coreLanguages.includes(code))return;
+    revertOurs();current=code;render();setDirection(code);
+    if(code!=="en")startOurs(code);
+    try{localStorage.setItem("tinypillow_language",code);}catch(e){}
+    document.dispatchEvent(new CustomEvent("tinypillow:languagechange",{detail:{language:code}}));
   }
-
-  toggle.addEventListener("click", ()=>{
-    menu.hidden = !menu.hidden;
-    toggle.setAttribute("aria-expanded", String(!menu.hidden));
-  });
-  menu.addEventListener("click", e=>{
-    const choice = e.target.closest("[data-lang]");
-    if(!choice) return;
-    applyLanguage(choice.dataset.lang);
-    menu.hidden = true; toggle.setAttribute("aria-expanded", "false");
-  });
-  document.addEventListener("click", e=>{
-    if(!e.target.closest(".language-control")){ menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
-  });
-
-  let googleTranslateLoaded = false;
-  window.googleTranslateElementInit = function(){
-    new google.translate.TranslateElement({
-      pageLanguage: "en",
-      includedLanguages: offered.map(c=>ALIAS[c] || c).join(","),
-      autoDisplay: false,
-      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-    }, "google_translate_element");
-  };
-  window.__tpLoadGoogleTranslate = function(){
-    if(googleTranslateLoaded) return;
-    googleTranslateLoaded = true;
-    const gt = document.createElement("script");
-    gt.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-    gt.async = true; document.head.appendChild(gt);
-  };
-
-  // Country: instant guess from the device, refined by IP location when it arrives
-  render();
-  const ctl = ("AbortController" in window) ? new AbortController() : null;
-  if(ctl) setTimeout(()=>ctl.abort(), 3500);
-  fetch("https://ipapi.co/json/", ctl ? {signal: ctl.signal} : {}).then(r=>r.ok ? r.json() : Promise.reject())
-    .then(info=>{ if(info && info.country_code){ ipCountry = String(info.country_code).toUpperCase(); render(); } })
-    .catch(()=>{});
-
-  // Keep brand, prices and e-mail untouched by the translator
-  document.querySelectorAll(".logo,.logo-footer,.price,a[href^='mailto:']").forEach(el=>el.setAttribute("translate", "no"));
+  window.__tpTranslateDynamic=function(root){if(ourCode)translateTree(root||document.body);};
+  toggle.addEventListener("click",()=>{menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden));});
+  menu.addEventListener("click",e=>{const choice=e.target.closest("[data-lang]");if(!choice)return;applyLanguage(choice.dataset.lang);menu.hidden=true;toggle.setAttribute("aria-expanded","false");});
+  document.addEventListener("click",e=>{if(!e.target.closest(".language-control")){menu.hidden=true;toggle.setAttribute("aria-expanded","false");}});
+  try{const saved=localStorage.getItem("tinypillow_language");if(coreLanguages.includes(saved))current=saved;}catch(e){}
+  render();setDirection(current);if(current!=="en")startOurs(current);
+  document.addEventListener("DOMContentLoaded",()=>window.__tpTranslateDynamic(document.body),{once:true});
+  document.querySelectorAll(".logo,.logo-footer,.price,a[href^='mailto:']").forEach(el=>el.setAttribute("translate","no"));
 })();</script>
 
 
-<div id="google_translate_element" aria-hidden="true"></div>
 
 <div id="tp-cookie-consent" class="tp-cookie-consent" role="dialog" aria-modal="true" aria-labelledby="tp-cookie-title">
   <div class="tp-cookie-card">
     <div class="tp-cookie-eyebrow">YOUR PRIVACY</div>
     <h2 id="tp-cookie-title">Your cookie preferences</h2>
-    <p id="tp-cookie-copy">TinyPillow stores your consent choice so we can respect your privacy settings. If you allow language preferences, Google Translate may set a cookie when you choose another language. This site file does not configure analytics or advertising cookies.</p>
+    <p id="tp-cookie-copy">TinyPillow stores your consent choice so we can respect your privacy settings. This site file does not configure analytics or advertising cookies.</p>
     <div class="tp-cookie-actions">
       <button type="button" id="tp-cookie-accept" onclick="return window.tpCookieAction('accept')">Accept all</button>
       <button type="button" id="tp-cookie-reject" onclick="return window.tpCookieAction('reject')">Reject optional</button>
@@ -1702,7 +1665,7 @@ checkoutForm.addEventListener("submit", (event)=>{
         <span class="tp-cookie-always">Always on</span>
       </div>
       <label class="tp-cookie-setting">
-        <div><strong>Language preference</strong><small>Allows Google Translate to use its language-preference cookie when translating the site.</small></div>
+        <div><strong>Language preference</strong><small>Allows your language preference to be saved on this device.</small></div>
         <input type="checkbox" id="tp-cookie-language">
       </label>
       <button type="button" id="tp-cookie-save" onclick="return window.tpCookieAction('save')">Save preferences</button>
@@ -1728,18 +1691,18 @@ checkoutForm.addEventListener("submit", (event)=>{
     banner.hidden=false;
     banner.style.removeProperty("display");
     settings.hidden=true;
+    banner.setAttribute("aria-hidden","false");
+    if(typeof window.__tpTranslateDynamic==="function") window.__tpTranslateDynamic(banner);
   }
   function hide(){
     banner.hidden=true;
+    banner.setAttribute("aria-hidden","true");
     banner.style.setProperty("display","none","important");
   }
   function save(allowLanguage){
     const choice={necessary:true,language:!!allowLanguage,updatedAt:new Date().toISOString()};
     try { window.localStorage.setItem(KEY,JSON.stringify(choice)); } catch(e) {}
     hide();
-    if(choice.language && typeof window.__tpLoadGoogleTranslate==="function"){
-      try { window.__tpLoadGoogleTranslate(); } catch(e) {}
-    }
   }
   window.tpCookieAction=function(action){
     if(action==="accept"){ save(true); return false; }
@@ -1749,6 +1712,7 @@ checkoutForm.addEventListener("submit", (event)=>{
       if(!settings.hidden){
         const choice=readChoice();
         languageToggle.checked=!!(choice && choice.language);
+        if(typeof window.__tpTranslateDynamic==="function") window.__tpTranslateDynamic(settings);
       }
       return false;
     }
@@ -1758,10 +1722,7 @@ checkoutForm.addEventListener("submit", (event)=>{
   window.__tpShowCookieConsent=show;
 
   const existing=readChoice();
-  if(existing){ hide(); if(existing.language && typeof window.__tpLoadGoogleTranslate==="function") window.__tpLoadGoogleTranslate(); }
-  else show();
-  // Re-apply the active site language after the consent panel has been parsed.
-  if(window.__tpTranslateDynamic) window.__tpTranslateDynamic(banner);
+  if(existing) hide(); else show();
 })();
 </script>
 
