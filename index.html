@@ -1706,9 +1706,9 @@ checkoutForm.addEventListener("submit", (event)=>{
     <h2 id="tp-cookie-title">Your cookie preferences</h2>
     <p id="tp-cookie-copy">TinyPillow stores your consent choice so we can respect your privacy settings. This site file does not configure analytics or advertising cookies.</p>
     <div class="tp-cookie-actions">
-      <button type="button" id="tp-cookie-accept">Accept all</button>
-      <button type="button" id="tp-cookie-reject">Reject optional</button>
-      <button type="button" id="tp-cookie-manage">Manage preferences</button>
+      <button type="button" id="tp-cookie-accept" onclick="return window.tpCookieAction(&quot;accept&quot;)">Accept all</button>
+      <button type="button" id="tp-cookie-reject" onclick="return window.tpCookieAction(&quot;reject&quot;)">Reject optional</button>
+      <button type="button" id="tp-cookie-manage" onclick="return window.tpCookieAction(&quot;manage&quot;)">Manage preferences</button>
     </div>
     <div id="tp-cookie-settings" class="tp-cookie-settings" hidden>
       <div class="tp-cookie-setting">
@@ -1719,102 +1719,105 @@ checkoutForm.addEventListener("submit", (event)=>{
         <div><strong>Language preference</strong><small>Allows your language preference to be saved on this device.</small></div>
         <input type="checkbox" id="tp-cookie-language">
       </label>
-      <button type="button" id="tp-cookie-save">Save preferences</button>
+      <button type="button" id="tp-cookie-save" onclick="return window.tpCookieAction(&quot;save&quot;)">Save preferences</button>
     </div>
     <a class="tp-cookie-privacy" href="#privacy">Read our privacy information</a>
   </div>
 </div>
 <script>
-/* TinyPillow cookie consent: one click handler per button, no touch/click double firing. */
-(function(){
+/* TinyPillow cookie consent controller — resilient iOS touch + click handling. */
+(function () {
   "use strict";
-  const banner = document.getElementById("tp-cookie-consent");
-  if(!banner) return;
-  const settings = document.getElementById("tp-cookie-settings");
-  const languageBox = document.getElementById("tp-cookie-language");
-  const KEY = "tinypillow_cookie_consent_v3";
-  const OLD_KEY = "tinypillow_cookie_consent_v2";
+  var banner = document.getElementById("tp-cookie-consent");
+  if (!banner) return;
+  var settings = document.getElementById("tp-cookie-settings");
+  var languageBox = document.getElementById("tp-cookie-language");
+  var KEY = "tinypillow_cookie_consent_v4";
+  var OLD_KEYS = ["tinypillow_cookie_consent_v3", "tinypillow_cookie_consent_v2"];
+  var lastActionAt = 0, completed = false;
 
-  function readSaved(){
-    for(const key of [KEY,OLD_KEY]){
-      try{
-        const raw = localStorage.getItem(key);
-        if(raw){
-          const parsed = JSON.parse(raw);
-          if(parsed && typeof parsed === "object") return parsed;
-        }
-      }catch(e){}
+  function readSaved() {
+    var keys = [KEY].concat(OLD_KEYS);
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = window.localStorage.getItem(keys[i]);
+        if (raw) { var value = JSON.parse(raw); if (value && typeof value === "object") return value; }
+      } catch (_) {}
     }
-    try{
-      const match = document.cookie.match(/(?:^|; )tp_consent=([^;]*)/);
-      if(match){
-        const parsed = JSON.parse(decodeURIComponent(match[1]));
-        if(parsed && typeof parsed === "object") return parsed;
-      }
-    }catch(e){}
+    try {
+      var match = document.cookie.match(/(?:^|; )tp_consent=([^;]*)/);
+      if (match) { var value = JSON.parse(decodeURIComponent(match[1])); if (value && typeof value === "object") return value; }
+    } catch (_) {}
     return null;
   }
-  function store(choice){
-    const record = {necessary:true,language:!!choice,updatedAt:new Date().toISOString()};
-    try{
-      localStorage.setItem(KEY,JSON.stringify(record));
-      localStorage.setItem(OLD_KEY,JSON.stringify(record));
-    }catch(e){}
-    try{
-      document.cookie = "tp_consent="+encodeURIComponent(JSON.stringify(record))+"; path=/; max-age=31536000; SameSite=Lax";
-    }catch(e){}
-  }
-  function hide(){
+  function hideBanner() {
+    completed = true;
     banner.hidden = true;
-    banner.setAttribute("aria-hidden","true");
-    banner.style.setProperty("display","none","important");
+    banner.setAttribute("aria-hidden", "true");
+    banner.style.setProperty("display", "none", "important");
     document.body.classList.remove("cookie-open");
   }
-  function show(){
+  function saveChoice(languageAllowed) {
+    var record = {necessary:true, language:!!languageAllowed, updatedAt:new Date().toISOString()};
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(record));
+      window.localStorage.setItem(OLD_KEYS[0], JSON.stringify(record));
+      window.localStorage.setItem(OLD_KEYS[1], JSON.stringify(record));
+    } catch (_) {}
+    try { document.cookie = "tp_consent=" + encodeURIComponent(JSON.stringify(record)) + "; path=/; max-age=31536000; SameSite=Lax"; } catch (_) {}
+    hideBanner();
+  }
+  function act(action) {
+    if (completed) return;
+    var now = Date.now();
+    if (now - lastActionAt < 350) return;
+    lastActionAt = now;
+    if (action === "accept") saveChoice(true);
+    else if (action === "reject" || action === "dismiss") saveChoice(false);
+    else if (action === "manage" && settings) {
+      settings.hidden = !settings.hidden;
+      if (!settings.hidden) {
+        var saved = readSaved();
+        if (languageBox) languageBox.checked = !!(saved && saved.language);
+        if (typeof window.__tpTranslateDynamic === "function") window.__tpTranslateDynamic(settings);
+      }
+    } else if (action === "save") saveChoice(languageBox ? languageBox.checked : false);
+  }
+  window.tpCookieAction = function(name) { act(name); return false; };
+
+  function findAction(target) {
+    while (target && target !== banner) {
+      if (target.id === "tp-cookie-accept") return "accept";
+      if (target.id === "tp-cookie-reject") return "reject";
+      if (target.id === "tp-cookie-manage") return "manage";
+      if (target.id === "tp-cookie-save") return "save";
+      target = target.parentNode;
+    }
+    return null;
+  }
+  function handleActivation(event) {
+    var action = findAction(event.target);
+    if (!action) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    act(action);
+  }
+  document.addEventListener("touchend", handleActivation, {capture:true, passive:false});
+  document.addEventListener("pointerup", handleActivation, true);
+  document.addEventListener("click", handleActivation, true);
+  banner.addEventListener("click", function(event) { if (event.target === banner) act("dismiss"); }, true);
+  document.addEventListener("keydown", function(event) { if (event.key === "Escape" && !banner.hidden) act("dismiss"); });
+
+  if (readSaved()) hideBanner();
+  else {
     banner.hidden = false;
     banner.removeAttribute("hidden");
     banner.style.removeProperty("display");
-    banner.setAttribute("aria-hidden","false");
+    banner.setAttribute("aria-hidden", "false");
     document.body.classList.add("cookie-open");
-    if(typeof window.__tpTranslateDynamic === "function") window.__tpTranslateDynamic(banner);
+    if (typeof window.__tpTranslateDynamic === "function") window.__tpTranslateDynamic(banner);
   }
-  function finish(languageChoice){
-    store(languageChoice);
-    hide();
-  }
-  function action(name){
-    if(name === "accept") finish(true);
-    else if(name === "reject") finish(false);
-    else if(name === "manage"){
-      if(settings){
-        settings.hidden = !settings.hidden;
-        if(!settings.hidden){
-          const saved = readSaved();
-          if(languageBox) languageBox.checked = !!(saved && saved.language);
-          if(typeof window.__tpTranslateDynamic === "function") window.__tpTranslateDynamic(settings);
-        }
-      }
-    }else if(name === "save"){
-      finish(languageBox ? languageBox.checked : false);
-    }else if(name === "dismiss"){
-      finish(false);
-    }
-  }
-  window.tpCookieAction = function(name){ action(name); return false; };
-
-  banner.querySelector("#tp-cookie-accept")?.addEventListener("click",()=>action("accept"));
-  banner.querySelector("#tp-cookie-reject")?.addEventListener("click",()=>action("reject"));
-  banner.querySelector("#tp-cookie-manage")?.addEventListener("click",()=>action("manage"));
-  banner.querySelector("#tp-cookie-save")?.addEventListener("click",()=>action("save"));
-  banner.addEventListener("click",event=>{
-    if(event.target === banner) action("dismiss");
-  });
-  document.addEventListener("keydown",event=>{
-    if(event.key === "Escape" && !banner.hidden) action("dismiss");
-  });
-
-  if(readSaved()) hide();
-  else show();
 })();
 </script>
 
