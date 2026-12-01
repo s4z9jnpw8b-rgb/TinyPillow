@@ -1,0 +1,7 @@
+# TinyPillow country lookup: static rewrites based on Netlify GeoIP
+# Israel
+/api/geo  /geo/il.json  200!  Country=il
+# Europe: EUR region (country code in response is representative: DE)
+/api/geo  /geo/eu.json  200!  Country=at,be,bg,hr,cy,cz,dk,ee,fi,fr,de,gr,hu,ie,it,lv,lt,lu,mt,nl,pl,pt,ro,sk,si,es,se,gb,ch,no,is,li,mc,ad,sm,va,al,ba,me,mk,rs,xk,md,ua,by,ru,tr,ge,am,az
+# Everyone else: USD (representative response code: US)
+/api/geo  /geo/us.json  200!
