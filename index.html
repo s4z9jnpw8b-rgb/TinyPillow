@@ -1273,10 +1273,10 @@ document.getElementById("checkout-back").addEventListener("click", ()=>closeModa
 
 
 // Shipping prices are defined per display currency.
+// Domestic shipping rates apply only to visitors verified in Israel by IP.
+// International shipping is always free and has no currency-specific fee table.
 const SHIPPING_COSTS = {
   ILS: {home:55, pickup:27, zone3:21, zone5:33},
-  USD: {home:17, pickup:9, zone3:7, zone5:10},
-  EUR: {home:15, pickup:7, zone3:6, zone5:9},
 };
 
 // ---------- Checkout form and order request by email ----------
@@ -1284,10 +1284,12 @@ function getShippingQuote(){
   const country = document.getElementById("checkout-country")?.value || "";
   const region = document.getElementById("checkout-region")?.value || "";
   const method = document.getElementById("checkout-delivery")?.value || "home";
-  if(!country) return {cost:0,label:"Choose your country",ready:false};
-  if(!(IS_ISRAEL && country === "IL")) return {cost:0,label:"International delivery",ready:true,free:true};
+  // Non-Israeli or unverified visitors always receive free international shipping.
+  // Only a verified Israeli IP can enter the paid domestic-shipping flow.
+  if(!IS_ISRAEL) return {cost:0,label:"International delivery",ready:true,free:true};
+  if(country !== "IL") return {cost:0,label:"International delivery",ready:true,free:true};
   if(!region) return {cost:0,label:"Choose delivery area",ready:false};
-  const rates = SHIPPING_COSTS[CURRENCY] || SHIPPING_COSTS.USD;
+  const rates = SHIPPING_COSTS.ILS;
   const base = method === "pickup" ? rates.pickup : rates.home;
   const remoteExtra = region === "zone3" ? rates.zone3 : region === "zone5" ? rates.zone5 : 0;
   const cost = base + (method === "home" ? remoteExtra : 0);
@@ -2096,34 +2098,33 @@ let ourCode = "", changed = [], marked = [], attrChanged = [], mo = null;
   }
 
   function applyCountry(countryCode){
-    if(!/^[A-Z]{2}$/.test(countryCode)) return;
-    IS_ISRAEL = countryCode === "IL";
-    const countrySelect = document.getElementById("checkout-country");
-    if(countrySelect){
-      if(!countrySelect.dataset.userSelected || IS_ISRAEL) countrySelect.value = countryCode;
-      updateShippingDestinationUI();
-    } else {
-      updatePickupAvailability();
-    }
+    if(!/^[A-Z]{2}$/.test(countryCode)) throw new Error("Invalid IP country code");
 
-    const forcedCurrency = (new URLSearchParams(location.search).get("cur") || "").toUpperCase();
-    CURRENCY = CURRENCY_PRICES[forcedCurrency] ? forcedCurrency : currencyForCountry(countryCode);
+    // One verified IP result is the single source of truth for currency and checkout.
+    IS_ISRAEL = countryCode === "IL";
+    CURRENCY = currencyForCountry(countryCode); // URL parameters cannot override IP currency.
     PRICE_1 = CURRENCY_PRICES[CURRENCY].price1;
     PRICE_2 = CURRENCY_PRICES[CURRENCY].price2;
 
+    const countrySelect = document.getElementById("checkout-country");
+    if(countrySelect){
+      if(IS_ISRAEL || !countrySelect.dataset.userSelected) countrySelect.value = countryCode;
+    }
+
     updatePriceDisplay();
     updateQtyButtonLabels();
-
     if(Array.isArray(cart) && cart.length){
       cart.forEach(item => {
         item.price = item.label.includes("× 2:") ? PRICE_2 : PRICE_1;
       });
       renderCart();
     }
-    if(typeof updateCheckoutSummary === "function") updateCheckoutSummary();
     updateProductCurrencySchema();
+    updateShippingDestinationUI();
     updatePickupAvailability();
+    if(typeof updateCheckoutSummary === "function") updateCheckoutSummary();
     document.documentElement.dataset.geoCountry = countryCode;
+    document.documentElement.dataset.geoStatus = "verified";
   }
 
   function readCachedCountry(){
@@ -2174,7 +2175,18 @@ let ourCode = "", changed = [], marked = [], attrChanged = [], mo = null;
       // If IP detection fails, default to the international checkout fields:
       // show Country and keep Delivery area and Pickup hidden.
       IS_ISRAEL = false;
+      CURRENCY = "USD";
+      PRICE_1 = CURRENCY_PRICES.USD.price1;
+      PRICE_2 = CURRENCY_PRICES.USD.price2;
       document.documentElement.dataset.geoCountry = "unknown";
+      document.documentElement.dataset.geoStatus = "failed";
+      updatePriceDisplay();
+      updateQtyButtonLabels();
+      if(Array.isArray(cart) && cart.length){
+        cart.forEach(item => { item.price = item.label.includes("× 2:") ? PRICE_2 : PRICE_1; });
+        renderCart();
+      }
+      updateProductCurrencySchema();
       const countryField = document.getElementById("checkout-country-field");
       const regionField = document.getElementById("checkout-region-field");
       const countrySelect = document.getElementById("checkout-country");
