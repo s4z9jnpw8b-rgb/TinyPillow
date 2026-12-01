@@ -1032,26 +1032,9 @@ const CURRENCY_PRICES = {
   USD: {symbol: "$", decimals: 2, price1: 79,  price2: 139},
 };
 
-function detectCurrency(){
-  try{
-    const forced = (new URLSearchParams(location.search).get("cur") || "").toUpperCase();
-    if(CURRENCY_PRICES[forced]) return forced;
-    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
-    const lang = (navigator.language || "");
-    const m = lang.match(/[-_]([A-Za-z]{2})\b/);
-    const region = m ? m[1].toUpperCase() : "";
-    if(tz.includes("Jerusalem") || tz.includes("Tel_Aviv") || region === "IL" || (!region && /^he\b/i.test(lang))) return "ILS";
-    const EU = ["AT","BE","CY","DE","EE","ES","FI","FR","GR","HR","IE","IT","LT","LU","LV","MT","NL","PT","SI","SK"];
-    if(EU.includes(region) || (tz.startsWith("Europe/") && !["US","CA","AU","NZ"].includes(region))) return "EUR";
-    return "USD";
-  }catch(e){
-    return "USD";
-  }
-}
-
-// Initial values use the previous browser-based heuristic only as a temporary fallback.
-// They are replaced when the IP-country lookup succeeds.
-let CURRENCY = detectCurrency();
+// Country and currency are determined only by the IP-based Netlify endpoint.
+// Until that lookup succeeds, use USD as a neutral temporary display value.
+let CURRENCY = "USD";
 let PRICE_1 = CURRENCY_PRICES[CURRENCY].price1;
 let PRICE_2 = CURRENCY_PRICES[CURRENCY].price2;
 let IS_ISRAEL = false;
@@ -2006,7 +1989,7 @@ let ourCode = "", changed = [], marked = [], attrChanged = [], mo = null;
 // ---------- IP-based country detection ----------
 (function(){
   "use strict";
-  // Country detection through Netlify's static country-based redirects. No external geolocation API or function; hosting-plan limits still apply.
+  // זיהוי מדינה דרך כללי Netlify (_redirects) – בלי פונקציות ובלי מכסות.
   const GEO_ENDPOINT = "/api/geo";
   const GEO_CACHE_KEY = "tinypillow_geo_country_v1";
   const GEO_CACHE_TTL = 2 * 60 * 60 * 1000;
